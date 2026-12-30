@@ -31,6 +31,7 @@ input,button{font:inherit;border-radius:10px;padding:12px 14px}input{width:100%;
 <div id="driveStatus" class="status" role="status"></div>
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
+<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a registered client and upload photos to their private folder.</p><label for="clientSelect">Client</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><label for="clientPhotoInput">Photos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
 <div class="panel"><div class="row"><h2>File library</h2><button class="secondary" id="refreshBtn" type="button">Refresh</button></div><div id="fileList" class="muted">Loading files…</div></div>
 </section>
 </main>
@@ -49,8 +50,33 @@ async function showDashboard(user){
     message("loginStatus","This account is not authorized."); return;
   }
   $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden");
-  message("signedInAs","Signed in as "+user.email); await loadFiles();
+  message("signedInAs","Signed in as "+user.email); await loadFiles(); await loadClients();
 }
+async function loadClients(){
+  const sel=$("clientSelect");sel.innerHTML="<option value=''>Loading clients…</option>";
+  const {data,error}=await db.from("client_profiles").select("id,username").order("username");
+  if(error){sel.innerHTML="<option value=''>Could not load clients</option>";message("clientStatus","Client list error: "+error.message);return}
+  sel.innerHTML="<option value=''>Select a client</option>";
+  (data||[]).forEach(client=>{const o=document.createElement("option");o.value=client.id;o.textContent=client.username;sel.appendChild(o)});
+  message("clientStatus",(data||[]).length+" client account(s) found.");
+}
+async function uploadClientPhotos(){
+  const uid=$("clientSelect").value,files=Array.from($("clientPhotoInput").files||[]);
+  if(!uid){message("clientStatus","Pehle client select karo.");return}
+  if(!files.length){message("clientStatus","Pehle photos choose karo.");return}
+  $("clientUploadBtn").disabled=true;let done=0;
+  for(const file of files){
+    const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=uid+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+clean;
+    const {error}=await db.storage.from("client-gallery").upload(path,file,{upsert:false});
+    if(error){message("clientStatus","Upload stopped: "+error.message);$("clientUploadBtn").disabled=false;return}
+    done++;
+  }
+  $("clientUploadBtn").disabled=false;$("clientPhotoInput").value="";
+  message("clientStatus",done+" photo(s) uploaded to selected client's private gallery.");
+}
+$("clientRefreshBtn").addEventListener("click",loadClients);
+$("clientUploadBtn").addEventListener("click",uploadClientPhotos);
 async function loadFiles(){
   $("fileList").textContent="Loading files…";
   const {data,error}=await db.storage.from(BUCKET).list("",{limit:100,sortBy:{column:"created_at",order:"desc"}});
