@@ -116,7 +116,7 @@ async function uploadOrderFiles(files){
 }
 function openOrderWhatsApp(details,orderId){
  const galleryUrl=location.origin+'/order-gallery.html?id='+encodeURIComponent(orderId);
- const message=details+'\\n\\n*Uploaded photos (view all together):*\\n'+galleryUrl;
+ const message=details+'\n\n*Uploaded photos (view all together):*\n'+galleryUrl;
  location.href='https://wa.me/918239658471?text='+encodeURIComponent(message);
 }
 async function sendServiceOrder(button){
@@ -129,7 +129,7 @@ async function sendServiceOrder(button){
  if(service==='Custom Photo Design'&&!design){alert('Please select the photo design type.');return;}
  if(!files.length){alert('Please upload your photos or clips first.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price].join('\\n');
+ const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price].join('\n');
  button.disabled=true;button.textContent='Uploading files…';
  try{
   const orderId=await uploadOrderFiles(files);\n  openOrderWhatsApp(details,orderId);
