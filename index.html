@@ -106,22 +106,23 @@ async function sendServiceOrder(button){
  if(service==='Custom Photo Design'&&!design){alert('Please select the photo design type.');return;}
  if(!files.length){alert('Please upload your photos or clips first.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- const wa=window.open('about:blank','_blank');
- if(!wa){alert('Please allow pop-ups to continue to WhatsApp.');return;}
- button.disabled=true;button.textContent='Uploading files…';
+ const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price,'','_Files are attached directly in this WhatsApp share._'].join('\n');
+ const canFileShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files}));
+ let shareTask=null,wa=null;
+ if(canFileShare){try{shareTask=navigator.share({files,title:'IShowPiyush order',text:details});}catch(err){shareTask=Promise.reject(err);}}
+ else {wa=window.open('https://wa.me/918239658471?text='+encodeURIComponent(details),'_blank');if(!wa){alert('Please allow pop-ups to continue to WhatsApp.');return;}}
+ button.disabled=true;button.textContent='Preparing files…';
  try{
   const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
-  const links=[];
   for(const file of files){
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
    const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
    const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
    if(error) throw error;
-   links.push(db.storage.from('client-requests').getPublicUrl(path).data.publicUrl);
   }
-  const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price,'*Uploaded files*  =',...links,'','_Sent from ishowpiyush.com_'].join('\n');
-  wa.location.href='https://wa.me/918239658471?text='+encodeURIComponent(details);
- }catch(err){wa.close();alert('File upload failed: '+(err.message||'Please try again.'));}
+  if(shareTask) await shareTask;
+  else alert('WhatsApp opened. Attach the selected files manually in the chat to send them without links.');
+ }catch(err){if(err.name!=='AbortError'){if(wa)wa.close();alert('Could not share files: '+(err.message||'Please try again.'));}}
  finally{button.disabled=false;button.textContent='Order on WhatsApp ↗';}
 }
 document.querySelectorAll('.service-order').forEach(button=>button.addEventListener('click',()=>sendServiceOrder(button)));
@@ -130,22 +131,23 @@ document.getElementById('request').addEventListener('submit',async e=>{
  const btn=document.getElementById('continueBtn');
  const files=[...requestFiles.files];
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- const wa=window.open('about:blank','_blank');
- if(!wa){alert('Please allow pop-ups to continue to WhatsApp.');return;}
- btn.disabled=true;btn.textContent='Uploading files…';
+ const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value,'','_Files are attached directly in this WhatsApp share._'].join('\n');
+ const canFileShare=files.length>0&&!!(navigator.share&&navigator.canShare&&navigator.canShare({files}));
+ let shareTask=null,wa=null;
+ if(canFileShare){try{shareTask=navigator.share({files,title:'IShowPiyush request',text:details});}catch(err){shareTask=Promise.reject(err);}}
+ else {wa=window.open('https://wa.me/918239658471?text='+encodeURIComponent(details),'_blank');if(!wa){alert('Please allow pop-ups to continue to WhatsApp.');return;}}
+ btn.disabled=true;btn.textContent='Preparing files…';
  try{
   const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
-  const links=[];
   for(const file of files){
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
    const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
    const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
    if(error) throw error;
-   links.push(db.storage.from('client-requests').getPublicUrl(path).data.publicUrl);
   }
-  const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value,'','*Uploaded files*  =',...(links.length?links:['No files attached']),'','_Sent from ishowpiyush.com_'].join('\n');
-  wa.location.href='https://wa.me/918239658471?text='+encodeURIComponent(details);
- }catch(err){wa.close();alert('File upload failed: '+(err.message||'Please try again.'));}
+  if(shareTask) await shareTask;
+  else alert(files.length?'WhatsApp opened. Attach the selected files manually in the chat to send them without links.':'WhatsApp opened. No files were selected.');
+ }catch(err){if(err.name!=='AbortError'){if(wa)wa.close();alert('Could not share files: '+(err.message||'Please try again.'));}}
  finally{btn.disabled=false;btn.textContent='Continue ↗';}
 });
 </script></body></html>
