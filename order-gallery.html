@@ -4,5 +4,16 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f8f8;color:#17191c;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:900px;margin:auto;padding:24px 16px 48px}.head{padding:20px;border:1px solid #e7e9eb;border-radius:20px;background:#fff;margin-bottom:18px}.head small{color:#777d83;letter-spacing:.12em;font-size:10px}.head h1{font-size:24px;margin:8px 0}.head p{color:#687078;margin:0;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item{background:#fff;border:1px solid #e7e9eb;border-radius:16px;overflow:hidden}.item img{width:100%;height:auto;display:block;max-height:75vh;object-fit:contain;background:#f0f1f2}.item a{display:block;padding:12px;color:#17191c;text-decoration:none;font-size:13px;font-weight:650}.empty{padding:22px;background:#fff;border-radius:16px;color:#687078}
 </style></head><body><main class="wrap"><header class="head"><small>ISHOWPIYUSH · CLIENT ORDER</small><h1>Uploaded photos</h1><p>All files for this order are shown together below.</p></header><section id="gallery" class="grid"></section></main>
 <script>
-(function(){const root=document.getElementById('gallery');try{const raw=new URLSearchParams(location.search).get('images');const files=JSON.parse(raw||'[]');if(!Array.isArray(files)||!files.length)throw new Error('No images');files.forEach((f,i)=>{if(!f||typeof f.url!=='string')return;const card=document.createElement('article');card.className='item';const img=document.createElement('img');img.src=f.url;img.alt='Uploaded file '+(i+1);img.loading='lazy';const link=document.createElement('a');link.href=f.url;link.target='_blank';link.rel='noopener';link.textContent='Open original · '+(f.name||('File '+(i+1)));card.append(img,link);root.append(card)});if(!root.children.length)throw new Error('No valid files')}catch(e){root.className='empty';root.textContent='This order gallery link is invalid or incomplete. Please contact the studio.'}})();
+(async function(){
+ const root=document.getElementById('gallery'),id=new URLSearchParams(location.search).get('id');
+ if(!id||!/^[a-zA-Z0-9]+$/.test(id)){root.className='empty';root.textContent='Invalid order gallery.';return;}
+ try{
+  const u='https://dlopinmpvdtgqfqqawgl.supabase.co/storage/v1/object/public/client-requests/orders/'+encodeURIComponent(id)+'/manifest.json';
+  const response=await fetch(u,{cache:'no-store'});if(!response.ok)throw new Error();
+  const data=await response.json(),files=Array.isArray(data.files)?data.files:[];
+  if(!files.length)throw new Error();
+  files.forEach((f,i)=>{if(!f||typeof f.url!=='string')return;const card=document.createElement('article');card.className='item';if((f.type||'').startsWith('image/')){const img=document.createElement('img');img.src=f.url;img.alt='Uploaded photo '+(i+1);img.loading='lazy';card.append(img);}const a=document.createElement('a');a.href=f.url;a.target='_blank';a.rel='noopener';a.textContent='Open original · '+(f.name||('File '+(i+1)));card.append(a);root.append(card);});
+  if(!root.children.length)throw new Error();
+ }catch(e){root.className='empty';root.textContent='Photos could not be loaded. Please contact the studio.';}
+})();
 </script></body></html>
