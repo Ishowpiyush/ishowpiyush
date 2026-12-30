@@ -43,12 +43,22 @@ document.getElementById('request').addEventListener('submit',async e=>{
    links.push(data.publicUrl);
   }
   const details=[
-   'Hello, I want to make a work request.',
-   'Name: '+document.getElementById('nm').value.trim(),
-   'Contact: '+document.getElementById('handle').value.trim(),
-   'Service: '+document.getElementById('kind').value,
-   'Details: '+document.getElementById('msg').value.trim(),
-   ...(links.length?['Uploaded files:',...links]:['Uploaded files: None'])
+   '*ISHOWPIYUSH — NEW REQUEST*',
+   '',
+   '━━━━━━━━━━━━━━━━━━',
+   '*Name*  =  '+document.getElementById('nm').value.trim(),
+   '',
+   '*Client username*  =  '+document.getElementById('handle').value.trim(),
+   '',
+   '*Service*  =  '+document.getElementById('kind').value,
+   '',
+   '*Work details*  =  '+document.getElementById('msg').value.trim(),
+   '',
+   '*Uploaded files*  =',
+   ...(links.length?links:['No files attached']),
+   '',
+   '━━━━━━━━━━━━━━━━━━',
+   '_Sent from ishowpiyush.com_'
   ].join('\n');
   wa.location.href='https://wa.me/918239658471?text='+encodeURIComponent(details);
  }catch(err){
