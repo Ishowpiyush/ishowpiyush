@@ -39,9 +39,9 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const BUCKET="client-gallery";
 function username(){return $("username").value.trim().toLowerCase()}
-function internalEmail(u){const bytes=new TextEncoder().encode(u);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return "u"+btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"")+"@clients.ishowpiyush.invalid"}
+function internalEmail(u){const hex=Array.from(new TextEncoder().encode(u),b=>b.toString(16).padStart(2,"0")).join("");return "u"+hex+"@clients.ishowpiyush.invalid"}
 function status(t){$("authStatus").textContent=t}
-function valid(u){return !!u&&u.length<=64&&!/[\\/\\\\\\u0000-\\u001F\\u007F]/.test(u)}
+function valid(u){return !!u&&u.length<=64&&!/[\/\\\u0000-\u001F\u007F]/.test(u)}
 async function loadGallery(user){
  $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
  const area=$("files");area.textContent="Loading photos…";
