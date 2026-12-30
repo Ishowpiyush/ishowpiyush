@@ -132,7 +132,8 @@ async function sendServiceOrder(button){
  const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price].join('\n');
  button.disabled=true;button.textContent='Uploading files…';
  try{
-  const orderId=await uploadOrderFiles(files);\n  openOrderWhatsApp(details,orderId);
+  const orderId=await uploadOrderFiles(files);
+  openOrderWhatsApp(details,orderId);
  }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));button.disabled=false;button.textContent='Order on WhatsApp ↗';}
 }
 document.querySelectorAll('.service-order').forEach(button=>button.addEventListener('click',()=>sendServiceOrder(button)));
@@ -142,10 +143,11 @@ document.getElementById('request').addEventListener('submit',async e=>{
  const files=[...requestFiles.files];
  if(!files.length){alert('Please upload at least one photo or file.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value].join('\\n');
+ const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value].join('\n');
  btn.disabled=true;btn.textContent='Uploading files…';
  try{
-  const orderId=await uploadOrderFiles(files);\n  openOrderWhatsApp(details,orderId);
+  const orderId=await uploadOrderFiles(files);
+  openOrderWhatsApp(details,orderId);
  }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));btn.disabled=false;btn.textContent='Continue ↗';}
 });
 </script></body></html>
