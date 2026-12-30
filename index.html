@@ -34,14 +34,15 @@
 
 .intro-panel{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;min-height:250px;padding:clamp(24px,4vw,42px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#fff,#f1f3f3)}.intro-copy{max-width:680px}.intro-copy p{font-size:15px;line-height:1.8;color:var(--muted);margin:0 0 10px}.intro-copy p:first-child{font-size:17px;color:var(--ink);font-weight:700}.intro-sign{margin-top:17px!important;font-size:13px!important}.intro-sign strong{font-size:19px;color:var(--ink);font-style:italic}.intro-copy .btn{margin-top:8px;min-width:190px;padding:10px 30px;border-radius:9px;text-align:center;letter-spacing:.02em;font-size:11px}.intro-benefits{display:flex;flex-direction:column;gap:10px;min-width:150px}.intro-benefits span{padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}@media(max-width:720px){.intro-panel{grid-template-columns:1fr;gap:20px;min-height:0;padding:23px 20px}.intro-benefits{flex-direction:row;flex-wrap:wrap;min-width:0}.intro-benefits span{font-size:10px;padding:9px 10px}}
 
-/* Infinite, touch-first creative photo carousel */
-.photo-stage{height:350px;perspective:1100px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+/* Reference-inspired layered 3D gallery: center hero + angled side frames */
+.photo-stage{height:365px;perspective:1250px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;isolation:isolate}
 .photo-stage:active{cursor:grabbing}
 .photo-wheel{position:absolute;inset:0;transform-style:preserve-3d}
-.photo-card{position:absolute;left:50%;top:50%;width:188px;height:252px;margin:-126px 0 0 -94px;border-radius:19px;overflow:hidden;background:#e7e8e7;border:5px solid #fff;box-shadow:0 18px 38px #17191c25;transition:transform .48s cubic-bezier(.2,.75,.2,1),opacity .48s,filter .48s;will-change:transform}
+.photo-card{position:absolute;left:50%;top:50%;width:174px;height:244px;margin:-122px 0 0 -87px;border-radius:16px;overflow:hidden;background-color:#e7e8e7;border:5px solid #fff;box-shadow:0 20px 42px #17191c30,0 4px 12px #17191c16;transition:transform .55s cubic-bezier(.2,.78,.18,1),opacity .4s,filter .4s;will-change:transform;backface-visibility:hidden}
 .photo-card{background-image:url('/assets/creative-strip.webp');background-repeat:no-repeat;background-size:600% 100%}
 .photo-card img,.photo-card span{display:none}
-@media(max-width:720px){.photo-stage{height:300px}.photo-card{width:160px;height:218px;margin:-109px 0 0 -80px}}
+@media(max-width:720px){.photo-stage{height:315px}.photo-card{width:142px;height:204px;margin:-102px 0 0 -71px}}
+@media(max-width:390px){.photo-stage{height:292px}.photo-card{width:128px;height:184px;margin:-92px 0 0 -64px}}
 </style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home"><span class="logo">ip.</span><span>ishowpiyush<small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Portfolio</a><a href="#work">Portfolio</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><a class="adminlink" href="/clients.html">Client Gallery ↗</a><a class="adminlink" href="/admin.html">Admin Login ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1>Less noise.<br>More creation.</h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a><a class="btn alt" href="#work">Explore work ↓</a></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
@@ -67,10 +68,10 @@
 const photoStage=document.getElementById('photoStage');
 if(photoStage){
  const cards=[...photoStage.querySelectorAll('.photo-card')];let active=0,startX=0,dragging=false;
- function paint(){const n=cards.length;cards.forEach((card,i)=>{let d=(i-active+n)%n;if(d>n/2)d-=n;const visible=Math.abs(d)<=2;card.style.opacity=visible?'1':'0';card.style.pointerEvents=visible?'auto':'none';card.style.zIndex=String(10-Math.abs(d));card.style.filter=d===0?'none':'saturate(.78)';card.style.transform='translateX('+d*112+'px) translateY('+Math.abs(d)*7+'px) translateZ('+(d===0?75:-Math.abs(d)*35)+'px) rotateY('+(d* -13)+'deg) scale('+(d===0?1:.78)+' )';});}
+ function paint(){const n=cards.length;cards.forEach((card,i)=>{let d=(i-active+n)%n;if(d>n/2)d-=n;const a=Math.abs(d);const visible=a<=3;const x=d===0?0:Math.sign(d)*(a===1?116:a===2?194:238);const y=d===0?0:(a===1?9:a===2?19:27);const z=d===0?100:(a===1?12:a===2?-75:-145);const rot=d===0?0:-Math.sign(d)*(a===1?27:a===2?39:48);const scale=d===0?1:(a===1?.78:a===2?.64:.52);card.style.opacity=visible?(a===3?'.72':'1'):'0';card.style.pointerEvents=d===0?'auto':'none';card.style.zIndex=String(20-a);card.style.filter=d===0?'none':'saturate(.86)';card.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+rot+'deg) scale('+scale+')';});}
  function move(dir){active=(active+dir+cards.length)%cards.length;paint();}
  photoStage.addEventListener('pointerdown',e=>{startX=e.clientX;dragging=true;photoStage.setPointerCapture(e.pointerId)});
- photoStage.addEventListener('pointerup',e=>{if(!dragging)return;const dx=e.clientX-startX;if(Math.abs(dx)>28)move(dx<0?1:-1);dragging=false});
+ photoStage.addEventListener('pointerup',e=>{if(!dragging)return;const dx=e.clientX-startX;if(Math.abs(dx)>24)move(dx<0?1:-1);dragging=false});
  photoStage.addEventListener('pointercancel',()=>dragging=false);
  photoStage.addEventListener('keydown',e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
  photoStage.tabIndex=0;paint();
