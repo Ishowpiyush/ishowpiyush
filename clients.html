@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Gallery • IShowPiyush</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#121620;--line:#293143;--muted:#aab3c2;--text:#f5f6fa;--accent:#a99cff}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui;min-height:100vh}main{max-width:720px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}h1{margin:4px 0 18px;font-size:32px}.muted,.status{color:var(--muted)}label{display:block;margin-top:12px}input,button{font:inherit;padding:12px;border-radius:10px}input{display:block;width:100%;background:#090d15;color:white;border:1px solid var(--line);margin:6px 0}button{border:0;background:var(--accent);font-weight:700;cursor:pointer;margin:8px 8px 0 0}.secondary{background:#293143;color:white}.hidden{display:none}.file{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;overflow-wrap:anywhere}a{color:#cfc7ff}@media(max-width:520px){.file{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<div class="muted">ISHOWPIYUSH • PRIVATE CLIENT AREA</div><h1>Client Gallery</h1>
+<section id="auth" class="panel"><h2>Client account</h2><p class="muted">Apna username aur password use karein. Username 3–24 characters: letters, numbers, underscore.</p>
+<label>Username</label><input id="username" autocomplete="username" maxlength="24" placeholder="e.g. rahul_01">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+<button id="signup">Create account</button><button id="login" class="secondary">Log in</button><div id="authStatus" class="status" role="status"></div></section>
+<section id="gallery" class="panel hidden"><button id="logout" class="secondary">Log out</button><h2>Your photos</h2><p class="muted">Only photos assigned to your account appear here.</p><div id="files" class="status">Loading…</div></section>
+</main>
+<script>
+const SUPABASE_URL="https://dlopinmpvdtgqfqqawgl.supabase.co";
+const SUPABASE_KEY="sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const BUCKET="client-gallery";
+function username(){return $("username").value.trim().toLowerCase()}
+function internalEmail(u){return u+"@clients.ishowpiyush.invalid"}
+function status(t){$("authStatus").textContent=t}
+function valid(u){return /^[a-z0-9_]{3,24}$/.test(u)}
+async function loadGallery(user){
+ $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
+ const area=$("files");area.textContent="Loading photos…";
+ const {data,error}=await db.storage.from(BUCKET).list(user.id,{limit:200,sortBy:{column:"created_at",order:"desc"}});
+ if(error){area.textContent="Could not load gallery: "+error.message;return}
+ area.innerHTML="";
+ const files=(data||[]).filter(f=>f.name&&!f.name.startsWith("."));
+ if(!files.length){area.textContent="Abhi photos assign nahi hui hain." ;return}
+ for(const f of files){
+  const path=user.id+"/"+f.name;const row=document.createElement("div");row.className="file";
+  const name=document.createElement("span");name.textContent=f.name;
+  const btn=document.createElement("button");btn.textContent="View / Download";
+  btn.addEventListener("click",async()=>{const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,120);if(error){alert(error.message);return}window.open(data.signedUrl,"_blank","noopener")});
+  row.append(name,btn);area.append(row);
+ }
+}
+async function checkSession(){const {data:{session}}=await db.auth.getSession();if(session)await loadGallery(session.user)}
+$("signup").addEventListener("click",async()=>{
+ const u=username(),p=$("password").value;
+ if(!valid(u)){status("Username format sahi nahi. 3–24 letters, numbers ya underscore use karein.");return}
+ if(p.length<8){status("Password kam se kam 8 characters ka rakhein.");return}
+ $("signup").disabled=true;status("Account ban raha hai…");
+ const {data,error}=await db.auth.signUp({email:internalEmail(u),password:p,options:{data:{username:u}}});
+ $("signup").disabled=false;
+ if(error){status(error.message);return}
+ if(data.session){await loadGallery(data.user)}else{status("Account request ho gayi. Admin se email confirmation setting check karwani hogi; phir login karein.")}
+});
+$("login").addEventListener("click",async()=>{
+ const u=username(),p=$("password").value;
+ if(!valid(u)||!p){status("Username aur password bharein.");return}
+ $("login").disabled=true;status("Logging in…");
+ const {data,error}=await db.auth.signInWithPassword({email:internalEmail(u),password:p});
+ $("login").disabled=false;if(error){status("Login nahi hua: "+error.message);return}await loadGallery(data.user);
+});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();$("gallery").classList.add("hidden");$("auth").classList.remove("hidden");$("password").value="";status("Logged out.")});
+checkSession();
+</script></body></html>
