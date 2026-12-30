@@ -109,18 +109,27 @@ let sampleUploadActive=false;
 async function uploadSampleCategory(category){
  const input=$(category+"Files"),btn=document.querySelector('.sampleUploadBtn[data-category="'+category+'"]'),status=category+"Status",files=Array.from(input.files||[]);
  if(!files.length){message(status,"Pehle files select karo.");return}
- btn.disabled=true;sampleUploadActive=true;let doneBytes=0,totalBytes=files.reduce((sum,file)=>sum+file.size,0),completed=0;
- const showProgress=(loaded=0)=>{const percent=totalBytes?Math.min(100,Math.round((doneBytes+loaded)/totalBytes*100)):0;message(status,"Uploading… "+percent+"% ("+completed+"/"+files.length+" files)")};
+ btn.disabled=true;sampleUploadActive=true;
+ const totalBytes=files.reduce((sum,file)=>sum+file.size,0),progress=files.map(()=>0),finished=files.map(()=>false);
+ let completed=0,failed=null,next=0;
+ const showProgress=()=>{const sent=progress.reduce((a,b)=>a+b,0),percent=totalBytes?Math.min(100,Math.round(sent/totalBytes*100)):0;message(status,"Uploading fast… "+percent+"% ("+completed+"/"+files.length+" files)")};
+ const worker=async()=>{
+  while(true){
+   const i=next++;if(i>=files.length||failed)return;
+   const file=files[i],clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;
+   try{
+    await uploadSampleFile(path,file,loaded=>{progress[i]=Math.min(loaded,file.size);showProgress()});
+    progress[i]=file.size;finished[i]=true;completed++;showProgress();
+   }catch(error){failed=error;return}
+  }
+ };
  showProgress();
  try{
-  for(const file of files){
-   const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;
-   await uploadSampleFile(path,file,loaded=>showProgress(loaded));
-   doneBytes+=file.size;completed++;showProgress();
-  }
+  await Promise.all(Array.from({length:Math.min(3,files.length)},()=>worker()));
+  if(failed)throw failed;
   input.value="";message(status,"100% — "+completed+" file(s) uploaded successfully.");await loadSampleFiles();
- }catch(error){message(status,"Upload stopped at "+(totalBytes?Math.round(doneBytes/totalBytes*100):0)+"%: "+error.message)}
+ }catch(error){message(status,"Upload stopped at "+(totalBytes?Math.round(progress.reduce((a,b)=>a+b,0)/totalBytes*100):0)+"%: "+error.message)}
  finally{sampleUploadActive=false;btn.disabled=false}
 }
 window.addEventListener("beforeunload",event=>{
