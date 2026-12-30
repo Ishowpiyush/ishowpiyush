@@ -106,12 +106,19 @@ async function sendServiceOrder(button){
  if(service==='Custom Photo Design'&&!design){alert('Please select the photo design type.');return;}
  if(!files.length){alert('Please upload your photos or clips first.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){alert('Your browser does not support sharing files directly. Open this website in Chrome on Android and try again.');return;}
- const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price].join('\\n');
- button.disabled=true;button.textContent='Opening WhatsApp share…';
+ const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price,'','Please attach the selected files here using WhatsApp > Attach > Document to keep original quality.'].join('\\n');
+ const wa=window.open('https://wa.me/918239658471?text='+encodeURIComponent(details),'_blank');
+ if(!wa){alert('Please allow pop-ups to open WhatsApp.');return;}
+ button.disabled=true;button.textContent='Saving files…';
  try{
-  await navigator.share({files,title:'IShowPiyush order',text:details});
- }catch(err){if(err.name!=='AbortError')alert('Could not share files: '+(err.message||'Please try again.'));}
+  const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
+  for(const file of files){
+   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
+   const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+   if(error) throw error;
+  }
+ }catch(err){alert('Could not save selected files: '+(err.message||'Please try again.'));}
  finally{button.disabled=false;button.textContent='Order on WhatsApp ↗';}
 }
 document.querySelectorAll('.service-order').forEach(button=>button.addEventListener('click',()=>sendServiceOrder(button)));
@@ -119,14 +126,20 @@ document.getElementById('request').addEventListener('submit',async e=>{
  e.preventDefault();
  const btn=document.getElementById('continueBtn');
  const files=[...requestFiles.files];
- if(!files.length){alert('Please upload your photos or clips first.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){alert('Your browser does not support sharing files directly. Open this website in Chrome on Android and try again.');return;}
- const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value].join('\\n');
- btn.disabled=true;btn.textContent='Opening WhatsApp share…';
+ const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value,'','Please attach the selected files here using WhatsApp > Attach > Document to keep original quality.'].join('\\n');
+ const wa=window.open('https://wa.me/918239658471?text='+encodeURIComponent(details),'_blank');
+ if(!wa){alert('Please allow pop-ups to open WhatsApp.');return;}
+ btn.disabled=true;btn.textContent='Saving files…';
  try{
-  await navigator.share({files,title:'IShowPiyush request',text:details});
- }catch(err){if(err.name!=='AbortError')alert('Could not share files: '+(err.message||'Please try again.'));}
+  const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
+  for(const file of files){
+   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
+   const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+   if(error) throw error;
+  }
+ }catch(err){alert('Could not save selected files: '+(err.message||'Please try again.'));}
  finally{btn.disabled=false;btn.textContent='Continue ↗';}
 });
 </script></body></html>
