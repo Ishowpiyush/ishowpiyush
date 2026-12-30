@@ -35,7 +35,7 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div id="driveStatus" class="status" role="status"></div>
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
-<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a client username—even before they create their account—and upload their photos or reels.</p><label for="clientSelect">Client</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><label for="clientPhotoInput">Photos / videos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*,video/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
+<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a client username—even before they create their account—and upload their photos or reels.</p><label for="clientSearch">Search client username</label><input id="clientSearch" type="search" placeholder="Username search…" autocomplete="off"><label for="clientSelect">Recent 3 / Search results</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><div id="clientRecentNote" class="muted">Only 3 recent usernames are shown. Search to find others.</div><label for="clientPhotoInput">Photos / videos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*,video/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
 <div class="panel"><h2>Public Sample Uploads</h2><p class="muted">Har category ke liye alag upload button. Yahan upload ki hui files website ke Portfolio ke usi box mein dikhenगी.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">📷 Photography</h3><input id="photographyFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="photography" type="button">Upload Photography</button><div id="photographyStatus" class="status"></div></div>
@@ -64,32 +64,62 @@ async function showDashboard(user){
   $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden");
   message("signedInAs","Signed in as "+user.email); await loadFiles(); await loadClients(); await loadSampleFiles();
 }
+let allClientNames=[];
 async function loadClients(){
-  const sel=$("clientSelect");sel.innerHTML="<option value=''>Loading clients…</option>";
-  const [{data:profiles,error:profileError},{data:requests,error:requestError}]=await Promise.all([
-    db.from("client_profiles").select("username").order("username"),
-    db.from("client_gallery_requests").select("username").order("username")
-  ]);
-  if(profileError||requestError){sel.innerHTML="<option value=''>Could not load clients</option>";message("clientStatus","Client list error: "+(profileError||requestError).message);return}
-  const names=[...new Set([...(profiles||[]).map(x=>x.username),...(requests||[]).map(x=>x.username)])].sort();
-  sel.innerHTML="<option value=''>Select a client</option>";
-  names.forEach(username=>{const o=document.createElement("option");o.value=username;o.textContent="@"+username;sel.appendChild(o)});
-  message("clientStatus",names.length+" client username(s) found. Pending clients are also included.");
+ const sel=$("clientSelect");sel.innerHTML="<option value=''>Loading clients…</option>";
+ const [{data:profiles,error:profileError},{data:requests,error:requestError},{data:hidden,error:hiddenError}]=await Promise.all([
+  db.from("client_profiles").select("username"),
+  db.from("client_gallery_requests").select("username,created_at").order("created_at",{ascending:false}),
+  db.from("client_gallery_hidden").select("username")
+ ]);
+ if(profileError||requestError||hiddenError){sel.innerHTML="<option value=''>Could not load clients</option>";message("clientStatus","Client list error: "+(profileError||requestError||hiddenError).message);return}
+ const hiddenSet=new Set((hidden||[]).map(x=>x.username));
+ const recent=(requests||[]).map(x=>({username:x.username,time:new Date(x.created_at||0).getTime()}));
+ const map=new Map();
+ (profiles||[]).forEach(x=>{if(x.username&&!map.has(x.username))map.set(x.username,{username:x.username,time:0})});
+ recent.forEach(x=>{const old=map.get(x.username);map.set(x.username,{username:x.username,time:Math.max(old?.time||0,x.time)})});
+ allClientNames=[...map.values()].filter(x=>!hiddenSet.has(x.username)).sort((a,b)=>b.time-a.time||a.username.localeCompare(b.username));
+ renderClientOptions();
+ message("clientStatus",allClientNames.length+" client usernames available.");
+}
+function renderClientOptions(){
+ const sel=$("clientSelect"),query=$("clientSearch").value.trim().toLocaleLowerCase();
+ const matches=allClientNames.filter(x=>x.username.toLocaleLowerCase().includes(query));
+ const shown=query?matches:matches.slice(0,3);
+ sel.innerHTML="<option value=''>Select a client</option>";
+ shown.forEach(x=>{const o=document.createElement("option");o.value=x.username;o.textContent="@"+x.username;sel.appendChild(o)});
+ $("clientRecentNote").textContent=query?shown.length+" search result(s).":"Showing 3 most recent usernames. Search for older clients.";
+}
+function uploadClientFile(path,file,onProgress){
+ return new Promise(async(resolve,reject)=>{
+  const {data:{session}}=await db.auth.getSession();if(!session?.access_token){reject(new Error("Session expired. Login again."));return}
+  const xhr=new XMLHttpRequest();const encoded=path.split("/").map(encodeURIComponent).join("/");
+  xhr.open("POST",SUPABASE_URL+"/storage/v1/object/client-gallery/"+encoded);
+  xhr.setRequestHeader("apikey",SUPABASE_KEY);xhr.setRequestHeader("Authorization","Bearer "+session.access_token);
+  xhr.setRequestHeader("x-upsert","false");xhr.setRequestHeader("Content-Type",file.type||"application/octet-stream");
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded)};
+  xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300)resolve();else{let detail=xhr.responseText;try{detail=JSON.parse(detail).message||detail}catch{}reject(new Error(detail||("HTTP "+xhr.status)))}};
+  xhr.onerror=()=>reject(new Error("Network error"));xhr.onabort=()=>reject(new Error("Upload cancelled"));xhr.send(file);
+ });
 }
 async function uploadClientPhotos(){
-  const username=$("clientSelect").value,files=Array.from($("clientPhotoInput").files||[]);
-  if(!username){message("clientStatus","Pehle client select karo.");return}
-  if(!files.length){message("clientStatus","Pehle photos choose karo.");return}
-  $("clientUploadBtn").disabled=true;let done=0;
-  for(const file of files){
-    const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=username+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+clean;
-    const {error}=await db.storage.from("client-gallery").upload(path,file,{upsert:false});
-    if(error){message("clientStatus","Upload stopped: "+error.message);$("clientUploadBtn").disabled=false;return}
-    done++;
-  }
-  $("clientUploadBtn").disabled=false;$("clientPhotoInput").value="";
-  message("clientStatus",done+" file(s) uploaded to @"+username+"'s private gallery.");
+ const username=$("clientSelect").value,files=Array.from($("clientPhotoInput").files||[]);
+ if(!username){message("clientStatus","Pehle client select karo.");return}
+ if(!files.length){message("clientStatus","Pehle photos choose karo.");return}
+ $("clientUploadBtn").disabled=true;
+ const sizes=files.map(f=>f.size),sent=files.map(()=>0),total=sizes.reduce((a,b)=>a+b,0);let next=0,completed=0,failed=null;
+ const update=()=>{const pct=total?Math.min(100,Math.round(sent.reduce((a,b)=>a+b,0)/total*100)):100;message("clientStatus","Uploading… "+pct+"% ("+completed+"/"+files.length+" files)")};
+ const worker=async()=>{while(true){const i=next++;if(i>=files.length||failed)return;const file=files[i],clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=username+"/"+Date.now()+"_"+i+"_"+Math.random().toString(36).slice(2,8)+"_"+clean;try{await uploadClientFile(path,file,loaded=>{sent[i]=Math.min(loaded,sizes[i]);update()});sent[i]=sizes[i];completed++;update()}catch(e){failed=e;return}}};
+ await Promise.all(Array.from({length:Math.min(3,files.length)},worker));
+ $("clientUploadBtn").disabled=false;
+ if(failed){message("clientStatus","Upload stopped at "+Math.round(sent.reduce((a,b)=>a+b,0)/Math.max(total,1)*100)+"%: "+failed.message);return}
+ $("clientPhotoInput").value="";message("clientStatus","100% — "+completed+" file(s) uploaded to @"+username+"'s private gallery.");
+}
+async function hideClientUsername(username){
+ if(!confirm("Hide @"+username+" from the client list? Existing gallery files and account will not be deleted."))return;
+ const {error}=await db.from("client_gallery_hidden").upsert({username});
+ if(error){message("clientStatus","Could not hide username: "+error.message);return}
+ await loadClients();message("clientStatus","@"+username+" hidden from the list. Files/account remain unchanged.");
 }
 function uploadSampleFile(path,file,onProgress){
  return new Promise(async(resolve,reject)=>{
@@ -176,6 +206,8 @@ async function loadSampleFiles(){
 document.querySelectorAll(".sampleUploadBtn").forEach(btn=>btn.addEventListener("click",()=>uploadSampleCategory(btn.dataset.category)));
 $("refreshSamplesBtn").addEventListener("click",loadSampleFiles);
 $("clientRefreshBtn").addEventListener("click",loadClients);
+$("clientSearch").addEventListener("input",renderClientOptions);
+$("clientSelect").addEventListener("change",()=>{const old=document.getElementById("clientHideBtn");if(old)old.remove();if($("clientSelect").value){const b=document.createElement("button");b.id="clientHideBtn";b.type="button";b.className="danger";b.textContent="× Hide username";b.addEventListener("click",()=>hideClientUsername($("clientSelect").value));$("clientRefreshBtn").insertAdjacentElement("beforebegin",b)}});
 $("clientUploadBtn").addEventListener("click",uploadClientPhotos);
 async function loadFiles(){
   $("fileList").textContent="Loading files…";
