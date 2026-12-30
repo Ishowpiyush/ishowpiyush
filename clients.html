@@ -45,13 +45,16 @@ function valid(u){return /^[a-z0-9_]{3,24}$/.test(u)}
 async function loadGallery(user){
  $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
  const area=$("files");area.textContent="Loading photos…";
- const {data,error}=await db.storage.from(BUCKET).list(user.id,{limit:200,sortBy:{column:"created_at",order:"desc"}});
+ const {data:profile,error:profileError}=await db.from("client_profiles").select("username").eq("id",user.id).single();
+ if(profileError||!profile?.username){area.textContent="Client profile not found. Admin se contact karein.";return}
+ const folder=profile.username;
+ const {data,error}=await db.storage.from(BUCKET).list(folder,{limit:200,sortBy:{column:"created_at",order:"desc"}});
  if(error){area.textContent="Could not load gallery: "+error.message;return}
  area.innerHTML="";
  const files=(data||[]).filter(f=>f.name&&!f.name.startsWith("."));
  if(!files.length){area.textContent="Abhi photos assign nahi hui hain." ;return}
  for(const f of files){
-  const path=user.id+"/"+f.name;const row=document.createElement("div");row.className="file";
+  const path=folder+"/"+f.name;const row=document.createElement("div");row.className="file";
   const name=document.createElement("span");name.textContent=f.name;
   const btn=document.createElement("button");btn.textContent="View / Download";
   btn.addEventListener("click",async()=>{const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,120);if(error){alert(error.message);return}window.open(data.signedUrl,"_blank","noopener")});
