@@ -34,7 +34,12 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
 <div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a registered client and upload photos to their private folder.</p><label for="clientSelect">Client</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><label for="clientPhotoInput">Photos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
-<div class="panel"><h2>Public Portfolio Manager</h2><p class="muted">Upload public samples or create a named event album. Files uploaded here are visible to everyone.</p><label>Section</label><select id="publicCategory" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="reels">Reel Samples</option><option value="edits">Photo Editing Samples</option><option value="photos">Photography</option><option value="albums">Public Album</option></select><label id="albumLabel" class="hidden">Album name (example: 26 January Photoshoot)</label><input id="publicAlbumName" class="hidden" placeholder="Enter album name"><label>Choose photos / videos</label><input id="publicFiles" type="file" accept="image/*,video/*" multiple><button id="publicUploadBtn" type="button">Upload to public portfolio</button><div id="publicStatus" class="status" role="status"></div></div>
+<div class="panel"><h2>Public Sample Uploads</h2><p class="muted">Har category ke liye alag upload button. Yahan upload ki hui files website ke Portfolio ke usi box mein dikhenगी.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">📷 Photography</h3><input id="photographyFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="photography" type="button">Upload Photography</button><div id="photographyStatus" class="status"></div></div>
+<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎨 Poster</h3><input id="posterFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="poster" type="button">Upload Poster</button><div id="posterStatus" class="status"></div></div>
+<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🖼️ College &amp; Post</h3><input id="collageFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="collage" type="button">Upload College &amp; Post</button><div id="collageStatus" class="status"></div></div>
+</div></div>
 <div class="panel"><div class="row"><h2>File library</h2><button class="secondary" id="refreshBtn" type="button">Refresh</button></div><div id="fileList" class="muted">Loading files…</div></div>
 </section>
 </main>
@@ -78,17 +83,20 @@ async function uploadClientPhotos(){
   $("clientUploadBtn").disabled=false;$("clientPhotoInput").value="";
   message("clientStatus",done+" photo(s) uploaded to selected client's private gallery.");
 }
-function updatePublicCategory(){const isAlbum=$("publicCategory").value==="albums";$("albumLabel").classList.toggle("hidden",!isAlbum);$("publicAlbumName").classList.toggle("hidden",!isAlbum)}
-$("publicCategory").addEventListener("change",updatePublicCategory);updatePublicCategory();
-$("publicUploadBtn").addEventListener("click",async()=>{
- const category=$("publicCategory").value,album=$("publicAlbumName").value.trim(),files=Array.from($("publicFiles").files||[]);
- if(category==="albums"&&!album){message("publicStatus","Album ka naam likho.");return}
- if(!files.length){message("publicStatus","Photos ya videos choose karo.");return}
- const folder=category==="albums"?"albums/"+album.replace(/[^a-zA-Z0-9 _-]/g,"").trim().replace(/ +/g,"-"):category;
- $("publicUploadBtn").disabled=true;let done=0;
- for(const file of files){const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;const {error}=await db.storage.from("public-portfolio").upload(path,file,{upsert:false});if(error){message("publicStatus","Upload stopped: "+error.message);$("publicUploadBtn").disabled=false;return}done++}
- $("publicUploadBtn").disabled=false;$("publicFiles").value="";message("publicStatus",done+" file(s) uploaded. Public Portfolio page par dikhengi.");
-});
+async function uploadSampleCategory(category){
+ const input=$(category+"Files"),btn=document.querySelector('.sampleUploadBtn[data-category="'+category+'"]'),status=category+"Status",files=Array.from(input.files||[]);
+ if(!files.length){message(status,"Pehle photos select karo.");return}
+ btn.disabled=true;let done=0;
+ for(const file of files){
+  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;
+  const {error}=await db.storage.from("public-portfolio").upload(path,file,{upsert:false});
+  if(error){message(status,"Upload stopped: "+error.message);btn.disabled=false;return}
+  done++;
+ }
+ input.value="";btn.disabled=false;message(status,done+" photo(s) uploaded. Portfolio ke "+category+" section mein dikhengi.");
+}
+document.querySelectorAll(".sampleUploadBtn").forEach(btn=>btn.addEventListener("click",()=>uploadSampleCategory(btn.dataset.category)));
 $("clientRefreshBtn").addEventListener("click",loadClients);
 $("clientUploadBtn").addEventListener("click",uploadClientPhotos);
 async function loadFiles(){
