@@ -6,6 +6,20 @@
 
 #work{padding-top:18px}
 
+
+/* Consistent warm glass surfaces across the site */
+.tile,.form,.upload,.intro-panel,.slide,.social a{
+ background:linear-gradient(145deg,#fffefa 0%,#fbfaf6 58%,#f5f4ef 100%);
+ border:1px solid #fff;
+ box-shadow:0 14px 30px #17191c12,0 3px 8px #17191c08,inset 0 1px 0 #fff;
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+}
+.tile,.form,.upload,.intro-panel,.slide{position:relative}
+.tile:hover,.slide:hover{box-shadow:0 18px 36px #17191c16,0 5px 12px #17191c0a,inset 0 1px 0 #fff;transform:translateY(-2px);transition:box-shadow .2s ease,transform .2s ease}
+.service-upload{background:linear-gradient(145deg,#fffefa,#f5f4ef);border-color:#e7e4dc;box-shadow:0 4px 12px #17191c08,inset 0 1px 0 #fff}
+.social a{border-radius:12px}
+
 .rate-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .rate-card{min-width:0;border:1px solid #fff;border-radius:23px;background:linear-gradient(145deg,#fffefa 0%,#fbfaf6 58%,#f5f4ef 100%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 30px #17191c12,0 3px 8px #17191c08,inset 0 1px 0 #fff;padding:20px}
 .rate-card.rate-wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
