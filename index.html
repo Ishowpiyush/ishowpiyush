@@ -96,6 +96,24 @@ document.querySelectorAll('.service-files').forEach(input=>{
   label.textContent=input.files.length?[...input.files].map(f=>f.name).join(', '):'No files selected';
  });
 });
+async function uploadOrderFiles(files){
+ const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
+ const uploaded=[];
+ for(const file of files){
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
+  const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+  if(error) throw error;
+  const {data}=db.storage.from('client-requests').getPublicUrl(path);
+  uploaded.push({url:data.publicUrl,name:file.name});
+ }
+ return uploaded;
+}
+function openOrderWhatsApp(details,uploaded){
+ const galleryUrl=location.origin+'/order-gallery.html?images='+encodeURIComponent(JSON.stringify(uploaded));
+ const message=details+'\\n\\n*All uploaded photos (open once):*\\n'+galleryUrl;
+ location.href='https://wa.me/918239658471?text='+encodeURIComponent(message);
+}
 async function sendServiceOrder(button){
  const card=button.closest('.tile');
  const input=card.querySelector('.service-files');
@@ -106,40 +124,25 @@ async function sendServiceOrder(button){
  if(service==='Custom Photo Design'&&!design){alert('Please select the photo design type.');return;}
  if(!files.length){alert('Please upload your photos or clips first.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price,'','Please attach the selected files here using WhatsApp > Attach > Document to keep original quality.'].join('\\n');
- const wa=window.open('https://wa.me/918239658471?text='+encodeURIComponent(details),'_blank');
- if(!wa){alert('Please allow pop-ups to open WhatsApp.');return;}
- button.disabled=true;button.textContent='Saving files…';
+ const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price].join('\\n');
+ button.disabled=true;button.textContent='Uploading files…';
  try{
-  const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
-  for(const file of files){
-   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-   const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
-   const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
-   if(error) throw error;
-  }
- }catch(err){alert('Could not save selected files: '+(err.message||'Please try again.'));}
- finally{button.disabled=false;button.textContent='Order on WhatsApp ↗';}
+  const uploaded=await uploadOrderFiles(files);
+  openOrderWhatsApp(details,uploaded);
+ }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));button.disabled=false;button.textContent='Order on WhatsApp ↗';}
 }
 document.querySelectorAll('.service-order').forEach(button=>button.addEventListener('click',()=>sendServiceOrder(button)));
 document.getElementById('request').addEventListener('submit',async e=>{
  e.preventDefault();
  const btn=document.getElementById('continueBtn');
  const files=[...requestFiles.files];
+ if(!files.length){alert('Please upload at least one photo or file.');return;}
  if(files.some(f=>f.size>50*1024*1024)){alert('Each file must be 50 MB or smaller.');return;}
- const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value,'','Please attach the selected files here using WhatsApp > Attach > Document to keep original quality.'].join('\\n');
- const wa=window.open('https://wa.me/918239658471?text='+encodeURIComponent(details),'_blank');
- if(!wa){alert('Please allow pop-ups to open WhatsApp.');return;}
- btn.disabled=true;btn.textContent='Saving files…';
+ const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value].join('\\n');
+ btn.disabled=true;btn.textContent='Uploading files…';
  try{
-  const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
-  for(const file of files){
-   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-   const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
-   const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
-   if(error) throw error;
-  }
- }catch(err){alert('Could not save selected files: '+(err.message||'Please try again.'));}
- finally{btn.disabled=false;btn.textContent='Continue ↗';}
+  const uploaded=await uploadOrderFiles(files);
+  openOrderWhatsApp(details,uploaded);
+ }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));btn.disabled=false;btn.textContent='Continue ↗';}
 });
 </script></body></html>
