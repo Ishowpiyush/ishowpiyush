@@ -26,8 +26,8 @@ body{background:#F7F6F2;color:#252525}
 </style></head>
 <body><main>
 <div class="muted">ISHOWPIYUSH • PRIVATE CLIENT AREA</div><h1>Client Gallery</h1>
-<section id="auth" class="panel"><h2>Client account</h2><p class="muted">Apna username aur password use karein. Username 3–24 characters: letters, numbers, underscore.</p>
-<label>Username</label><input id="username" autocomplete="username" maxlength="24" placeholder="e.g. rahul_01">
+<section id="auth" class="panel"><h2>Client account</h2><p class="muted">Apna username aur password use karein. Username mein letters, numbers, spaces aur special characters use kar sakte hain (max 64).</p>
+<label>Username</label><input id="username" autocomplete="username" maxlength="64" placeholder="Your username">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
 <button id="signup">Create account</button><button id="login" class="secondary">Log in</button><div id="authStatus" class="status" role="status"></div></section>
 <section id="gallery" class="panel hidden"><button id="logout" class="secondary">Log out</button><h2>Your photos</h2><p class="muted">Only photos assigned to your account appear here.</p><div id="files" class="status">Loading…</div></section>
@@ -39,9 +39,9 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const BUCKET="client-gallery";
 function username(){return $("username").value.trim().toLowerCase()}
-function internalEmail(u){return u+"@clients.ishowpiyush.invalid"}
+function internalEmail(u){const bytes=new TextEncoder().encode(u);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return "u"+btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"")+"@clients.ishowpiyush.invalid"}
 function status(t){$("authStatus").textContent=t}
-function valid(u){return /^[a-z0-9_]{3,24}$/.test(u)}
+function valid(u){return !!u&&u.length<=64&&!/[\\/\\\\\\u0000-\\u001F\\u007F]/.test(u)}
 async function loadGallery(user){
  $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
  const area=$("files");area.textContent="Loading photos…";
@@ -64,7 +64,7 @@ async function loadGallery(user){
 async function checkSession(){const {data:{session}}=await db.auth.getSession();if(session)await loadGallery(session.user)}
 $("signup").addEventListener("click",async()=>{
  const u=username(),p=$("password").value;
- if(!valid(u)){status("Username format sahi nahi. 3–24 letters, numbers ya underscore use karein.");return}
+ if(!valid(u)){status("Username 1–64 characters ka rakhein. Slash aur line-break allowed nahi hain.");return}
  if(p.length<8){status("Password kam se kam 8 characters ka rakhein.");return}
  $("signup").disabled=true;status("Account ban raha hai…");
  const {data,error}=await db.auth.signUp({email:internalEmail(u),password:p,options:{data:{username:u}}});
@@ -74,7 +74,7 @@ $("signup").addEventListener("click",async()=>{
 });
 $("login").addEventListener("click",async()=>{
  const u=username(),p=$("password").value;
- if(!valid(u)||!p){status("Username aur password bharein.");return}
+ if(!valid(u)||!p){status("Valid username aur password bharein.");return}
  $("login").disabled=true;status("Logging in…");
  const {data,error}=await db.auth.signInWithPassword({email:internalEmail(u),password:p});
  $("login").disabled=false;if(error){status("Login nahi hua: "+error.message);return}await loadGallery(data.user);
