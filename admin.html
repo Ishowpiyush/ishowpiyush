@@ -26,6 +26,8 @@ input,button{font:inherit;border-radius:10px;padding:12px 14px}input{width:100%;
 <h3>Google Drive</h3>
 <p class="muted">Connect your Google account to upload and manage files in Drive.</p>
 <button id="driveConnectBtn" type="button">Connect Google Drive</button>
+<input id="driveFileInput" type="file" multiple>
+<button id="driveUploadBtn" type="button">Upload to Google Drive</button>
 <div id="driveStatus" class="status" role="status"></div>
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
@@ -137,16 +139,16 @@ $("driveConnectBtn").addEventListener("click",()=>{
   if(!driveTokenClient)initDrive();
   if(driveTokenClient)driveTokenClient.requestAccessToken({prompt:driveToken?"":"consent"});
 });
-$("uploadBtn").addEventListener("click",async()=>{
+$("driveUploadBtn").addEventListener("click",async()=>{
   if(!driveToken){driveMessage("Connect Google Drive first.");return}
-  const files=Array.from($("fileInput").files||[]);
+  const files=Array.from($("driveFileInput").files||[]);
   if(!files.length){driveMessage("Choose files first.");return}
-  $("uploadBtn").disabled=true;let done=0;
+  $("driveUploadBtn").disabled=true;let done=0;
   try{
     for(const file of files){driveMessage("Uploading "+file.name+"…");await uploadToDrive(file);done++}
-    $("fileInput").value="";driveMessage(done+" file(s) uploaded to Google Drive.");await listDriveFiles();
+    $("driveFileInput").value="";driveMessage(done+" file(s) uploaded to Google Drive.");await listDriveFiles();
   }catch(e){driveMessage("Drive upload stopped: "+e.message)}
-  $("uploadBtn").disabled=false;
+  $("driveUploadBtn").disabled=false;
 });
 
 $("uploadBtn").addEventListener("click",async()=>{
