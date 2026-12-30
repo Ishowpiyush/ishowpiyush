@@ -98,20 +98,25 @@ document.querySelectorAll('.service-files').forEach(input=>{
 });
 async function uploadOrderFiles(files){
  const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
+ const orderId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/-/g,'');
  const uploaded=[];
  for(const file of files){
   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const path=Date.now()+'_'+Math.random().toString(36).slice(2,9)+'_'+safe;
+  const path='orders/'+orderId+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'_'+safe;
   const {error}=await db.storage.from('client-requests').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
   if(error) throw error;
   const {data}=db.storage.from('client-requests').getPublicUrl(path);
-  uploaded.push({url:data.publicUrl,name:file.name});
+  uploaded.push({url:data.publicUrl,name:file.name,type:file.type||''});
  }
- return uploaded;
+ const manifestPath='orders/'+orderId+'/manifest.json';
+ const manifest=new Blob([JSON.stringify({files:uploaded,createdAt:new Date().toISOString()})],{type:'application/json'});
+ const {error:manifestError}=await db.storage.from('client-requests').upload(manifestPath,manifest,{upsert:false,contentType:'application/json'});
+ if(manifestError) throw manifestError;
+ return orderId;
 }
-function openOrderWhatsApp(details,uploaded){
- const galleryUrl=location.origin+'/order-gallery.html?images='+encodeURIComponent(JSON.stringify(uploaded));
- const message=details+'\\n\\n*All uploaded photos (open once):*\\n'+galleryUrl;
+function openOrderWhatsApp(details,orderId){
+ const galleryUrl=location.origin+'/order-gallery.html?id='+encodeURIComponent(orderId);
+ const message=details+'\\n\\n*Uploaded photos (view all together):*\\n'+galleryUrl;
  location.href='https://wa.me/918239658471?text='+encodeURIComponent(message);
 }
 async function sendServiceOrder(button){
@@ -127,8 +132,7 @@ async function sendServiceOrder(button){
  const details=['*ISHOWPIYUSH — NEW ORDER*','','*Service*  =  '+service,...(design?['*Design type*  =  '+design]:[]),'*Price*  =  '+price].join('\\n');
  button.disabled=true;button.textContent='Uploading files…';
  try{
-  const uploaded=await uploadOrderFiles(files);
-  openOrderWhatsApp(details,uploaded);
+  const orderId=await uploadOrderFiles(files);\n  openOrderWhatsApp(details,orderId);
  }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));button.disabled=false;button.textContent='Order on WhatsApp ↗';}
 }
 document.querySelectorAll('.service-order').forEach(button=>button.addEventListener('click',()=>sendServiceOrder(button)));
@@ -141,8 +145,7 @@ document.getElementById('request').addEventListener('submit',async e=>{
  const details=['*ISHOWPIYUSH — NEW REQUEST*','','*Name*  =  '+document.getElementById('nm').value.trim(),'','*Client username*  =  '+document.getElementById('handle').value.trim(),'','*Service*  =  '+document.getElementById('kind').value].join('\\n');
  btn.disabled=true;btn.textContent='Uploading files…';
  try{
-  const uploaded=await uploadOrderFiles(files);
-  openOrderWhatsApp(details,uploaded);
+  const orderId=await uploadOrderFiles(files);\n  openOrderWhatsApp(details,orderId);
  }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));btn.disabled=false;btn.textContent='Continue ↗';}
 });
 </script></body></html>
