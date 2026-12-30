@@ -32,6 +32,7 @@ input,button{font:inherit;border-radius:10px;padding:12px 14px}input{width:100%;
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
 <div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a registered client and upload photos to their private folder.</p><label for="clientSelect">Client</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><label for="clientPhotoInput">Photos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
+<div class="panel"><h2>Public Portfolio Manager</h2><p class="muted">Upload public samples or create a named event album. Files uploaded here are visible to everyone.</p><label>Section</label><select id="publicCategory" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="reels">Reel Samples</option><option value="edits">Photo Editing Samples</option><option value="photos">Photography</option><option value="albums">Public Album</option></select><label id="albumLabel" class="hidden">Album name (example: 26 January Photoshoot)</label><input id="publicAlbumName" class="hidden" placeholder="Enter album name"><label>Choose photos / videos</label><input id="publicFiles" type="file" accept="image/*,video/*" multiple><button id="publicUploadBtn" type="button">Upload to public portfolio</button><div id="publicStatus" class="status" role="status"></div></div>
 <div class="panel"><div class="row"><h2>File library</h2><button class="secondary" id="refreshBtn" type="button">Refresh</button></div><div id="fileList" class="muted">Loading files…</div></div>
 </section>
 </main>
@@ -75,6 +76,17 @@ async function uploadClientPhotos(){
   $("clientUploadBtn").disabled=false;$("clientPhotoInput").value="";
   message("clientStatus",done+" photo(s) uploaded to selected client's private gallery.");
 }
+function updatePublicCategory(){const isAlbum=$("publicCategory").value==="albums";$("albumLabel").classList.toggle("hidden",!isAlbum);$("publicAlbumName").classList.toggle("hidden",!isAlbum)}
+$("publicCategory").addEventListener("change",updatePublicCategory);updatePublicCategory();
+$("publicUploadBtn").addEventListener("click",async()=>{
+ const category=$("publicCategory").value,album=$("publicAlbumName").value.trim(),files=Array.from($("publicFiles").files||[]);
+ if(category==="albums"&&!album){message("publicStatus","Album ka naam likho.");return}
+ if(!files.length){message("publicStatus","Photos ya videos choose karo.");return}
+ const folder=category==="albums"?"albums/"+album.replace(/[^a-zA-Z0-9 _-]/g,"").trim().replace(/ +/g,"-"):category;
+ $("publicUploadBtn").disabled=true;let done=0;
+ for(const file of files){const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=folder+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;const {error}=await db.storage.from("public-portfolio").upload(path,file,{upsert:false});if(error){message("publicStatus","Upload stopped: "+error.message);$("publicUploadBtn").disabled=false;return}done++}
+ $("publicUploadBtn").disabled=false;$("publicFiles").value="";message("publicStatus",done+" file(s) uploaded. Public Portfolio page par dikhengi.");
+});
 $("clientRefreshBtn").addEventListener("click",loadClients);
 $("clientUploadBtn").addEventListener("click",uploadClientPhotos);
 async function loadFiles(){
