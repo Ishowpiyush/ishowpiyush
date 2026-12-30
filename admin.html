@@ -38,8 +38,10 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">📷 Photography</h3><input id="photographyFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="photography" type="button">Upload Photography</button><div id="photographyStatus" class="status"></div></div>
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎨 Poster</h3><input id="posterFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="poster" type="button">Upload Poster</button><div id="posterStatus" class="status"></div></div>
-<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎬 Reel Edits</h3><input id="editsFiles" type="file" accept="video/*" multiple><button class="sampleUploadBtn" data-category="edits" type="button">Upload Reel Edits</button><div id="editsStatus" class="status"></div></div>
-</div></div>
+<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎬 Reel Edits</h3><input id="editsFiles" type="file" accept="video/*" multiple><button class="sampleUploadBtn" data-category="edits" type="button">Upload Reel Edits</button><div id="editsStatus" class="status" role="status"></div></div>
+</div>
+<div style="margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff"><div class="row"><h3 style="margin:0">Uploaded Samples</h3><button class="secondary" id="refreshSamplesBtn" type="button">Refresh Samples</button></div><p class="muted">Yahan se uploaded Photography, Poster aur Reel Edits ko dekh aur galti wali file delete kar sakte ho.</p><div id="sampleLibrary" class="muted">Loading samples…</div></div>
+</div>
 <div class="panel"><div class="row"><h2>File library</h2><button class="secondary" id="refreshBtn" type="button">Refresh</button></div><div id="fileList" class="muted">Loading files…</div></div>
 </section>
 </main>
@@ -58,7 +60,7 @@ async function showDashboard(user){
     message("loginStatus","This account is not authorized."); return;
   }
   $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden");
-  message("signedInAs","Signed in as "+user.email); await loadFiles(); await loadClients();
+  message("signedInAs","Signed in as "+user.email); await loadFiles(); await loadClients(); await loadSampleFiles();
 }
 async function loadClients(){
   const sel=$("clientSelect");sel.innerHTML="<option value=''>Loading clients…</option>";
@@ -83,20 +85,66 @@ async function uploadClientPhotos(){
   $("clientUploadBtn").disabled=false;$("clientPhotoInput").value="";
   message("clientStatus",done+" photo(s) uploaded to selected client's private gallery.");
 }
+function uploadSampleFile(path,file,onProgress){
+ return new Promise(async(resolve,reject)=>{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token){reject(new Error("Session expired. Dobara login karo."));return}
+  const xhr=new XMLHttpRequest();
+  const encodedPath=path.split("/").map(encodeURIComponent).join("/");
+  xhr.open("POST",SUPABASE_URL+"/storage/v1/object/public-portfolio/"+encodedPath);
+  xhr.setRequestHeader("apikey",SUPABASE_KEY);
+  xhr.setRequestHeader("Authorization","Bearer "+session.access_token);
+  xhr.setRequestHeader("x-upsert","false");
+  xhr.setRequestHeader("Content-Type",file.type||"application/octet-stream");
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded,e.total)};
+  xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300)resolve();else{let detail=xhr.responseText;try{detail=JSON.parse(detail).message||detail}catch{}reject(new Error(detail||"Upload failed"))}};
+  xhr.onerror=()=>reject(new Error("Network error. Connection check karo."));
+  xhr.onabort=()=>reject(new Error("Upload cancelled."));
+  xhr.send(file);
+ });
+}
 async function uploadSampleCategory(category){
  const input=$(category+"Files"),btn=document.querySelector('.sampleUploadBtn[data-category="'+category+'"]'),status=category+"Status",files=Array.from(input.files||[]);
- if(!files.length){message(status,"Pehle photos select karo.");return}
- btn.disabled=true;let done=0;
- for(const file of files){
-  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;
-  const {error}=await db.storage.from("public-portfolio").upload(path,file,{upsert:false});
-  if(error){message(status,"Upload stopped: "+error.message);btn.disabled=false;return}
-  done++;
+ if(!files.length){message(status,"Pehle files select karo.");return}
+ btn.disabled=true;let doneBytes=0,totalBytes=files.reduce((sum,file)=>sum+file.size,0),completed=0;
+ const showProgress=(loaded=0)=>{const percent=totalBytes?Math.min(100,Math.round((doneBytes+loaded)/totalBytes*100)):0;message(status,"Uploading… "+percent+"% ("+completed+"/"+files.length+" files)")};
+ showProgress();
+ try{
+  for(const file of files){
+   const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;
+   await uploadSampleFile(path,file,loaded=>showProgress(loaded));
+   doneBytes+=file.size;completed++;showProgress();
+  }
+  input.value="";message(status,"100% — "+completed+" file(s) uploaded successfully.");await loadSampleFiles();
+ }catch(error){message(status,"Upload stopped at "+(totalBytes?Math.round(doneBytes/totalBytes*100):0)+"%: "+error.message)}
+ finally{btn.disabled=false}
+}
+async function loadSampleFiles(){
+ const area=$("sampleLibrary");area.textContent="Loading samples…";
+ const categories=[["photography","Photography"],["poster","Poster"],["edits","Reel Edits"]];
+ area.innerHTML="";
+ let total=0;
+ for(const [category,label] of categories){
+  const {data,error}=await db.storage.from("public-portfolio").list(category,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+  const heading=document.createElement("h3");heading.style.margin="16px 0 4px";heading.textContent=label;area.appendChild(heading);
+  if(error){const p=document.createElement("p");p.textContent="Could not load: "+error.message;area.appendChild(p);continue}
+  const files=(data||[]).filter(f=>f.name&&!f.id?.endsWith?.("emptyFolderPlaceholder"));
+  if(!files.length){const p=document.createElement("p");p.className="muted";p.textContent="No files uploaded.";area.appendChild(p);continue}
+  files.forEach(file=>{
+   total++;const path=category+"/"+file.name;
+   const item=document.createElement("div");item.className="file";
+   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=file.name;info.appendChild(name);
+   const meta=document.createElement("small");meta.textContent=file.updated_at?new Date(file.updated_at).toLocaleString():"Uploaded sample";info.appendChild(meta);
+   const del=document.createElement("button");del.className="danger";del.textContent="Delete";
+   del.addEventListener("click",async()=>{if(!confirm("Permanently delete this sample?\\n"+file.name))return;del.disabled=true;const {error:removeError}=await db.storage.from("public-portfolio").remove([path]);if(removeError){alert("Delete failed: "+removeError.message);del.disabled=false}else await loadSampleFiles()});
+   item.append(info,del);area.appendChild(item);
+  });
  }
- input.value="";btn.disabled=false;message(status,done+" photo(s) uploaded. Portfolio ke "+category+" section mein dikhengi.");
+ if(!total){const note=document.createElement("p");note.className="muted";note.textContent="Abhi koi sample upload nahi hai.";area.appendChild(note)}
 }
 document.querySelectorAll(".sampleUploadBtn").forEach(btn=>btn.addEventListener("click",()=>uploadSampleCategory(btn.dataset.category)));
+$("refreshSamplesBtn").addEventListener("click",loadSampleFiles);
 $("clientRefreshBtn").addEventListener("click",loadClients);
 $("clientUploadBtn").addEventListener("click",uploadClientPhotos);
 async function loadFiles(){
