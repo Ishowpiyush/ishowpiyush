@@ -264,7 +264,7 @@ async function uploadLargeDriveFile(file,onProgress){
  const startData=await start.json().catch(()=>({}));
  if(!start.ok)throw new Error(startData.error?.message||"Google Drive upload start failed.");
  const sessionUrl=start.headers.get("Location");if(!sessionUrl)throw new Error("Google Drive session URL nahi mila.");
- const chunkSize=8*1024*1024;let offset=0,result=null;
+ const chunkSize=32*1024*1024;let offset=0,result=null;
  while(offset<file.size){
   const end=Math.min(offset+chunkSize,file.size)-1,chunk=file.slice(offset,end+1);
   const response=await new Promise((resolve,reject)=>{
