@@ -35,7 +35,7 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div id="driveStatus" class="status" role="status"></div>
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
-<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a registered client and upload photos to their private folder.</p><label for="clientSelect">Client</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><label for="clientPhotoInput">Photos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
+<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a client username—even before they create their account—and upload their photos or reels.</p><label for="clientSelect">Client</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><label for="clientPhotoInput">Photos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*,video/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
 <div class="panel"><h2>Public Sample Uploads</h2><p class="muted">Har category ke liye alag upload button. Yahan upload ki hui files website ke Portfolio ke usi box mein dikhenगी.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">📷 Photography</h3><input id="photographyFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="photography" type="button">Upload Photography</button><div id="photographyStatus" class="status"></div></div>
@@ -66,26 +66,30 @@ async function showDashboard(user){
 }
 async function loadClients(){
   const sel=$("clientSelect");sel.innerHTML="<option value=''>Loading clients…</option>";
-  const {data,error}=await db.from("client_profiles").select("id,username").order("username");
-  if(error){sel.innerHTML="<option value=''>Could not load clients</option>";message("clientStatus","Client list error: "+error.message);return}
+  const [{data:profiles,error:profileError},{data:requests,error:requestError}]=await Promise.all([
+    db.from("client_profiles").select("username").order("username"),
+    db.from("client_gallery_requests").select("username").order("username")
+  ]);
+  if(profileError||requestError){sel.innerHTML="<option value=''>Could not load clients</option>";message("clientStatus","Client list error: "+(profileError||requestError).message);return}
+  const names=[...new Set([...(profiles||[]).map(x=>x.username),...(requests||[]).map(x=>x.username)])].sort();
   sel.innerHTML="<option value=''>Select a client</option>";
-  (data||[]).forEach(client=>{const o=document.createElement("option");o.value=client.id;o.textContent=client.username;sel.appendChild(o)});
-  message("clientStatus",(data||[]).length+" client account(s) found.");
+  names.forEach(username=>{const o=document.createElement("option");o.value=username;o.textContent="@"+username;sel.appendChild(o)});
+  message("clientStatus",names.length+" client username(s) found. Pending clients are also included.");
 }
 async function uploadClientPhotos(){
-  const uid=$("clientSelect").value,files=Array.from($("clientPhotoInput").files||[]);
-  if(!uid){message("clientStatus","Pehle client select karo.");return}
+  const username=$("clientSelect").value,files=Array.from($("clientPhotoInput").files||[]);
+  if(!username){message("clientStatus","Pehle client select karo.");return}
   if(!files.length){message("clientStatus","Pehle photos choose karo.");return}
   $("clientUploadBtn").disabled=true;let done=0;
   for(const file of files){
     const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=uid+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+clean;
+    const path=username+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"_"+clean;
     const {error}=await db.storage.from("client-gallery").upload(path,file,{upsert:false});
     if(error){message("clientStatus","Upload stopped: "+error.message);$("clientUploadBtn").disabled=false;return}
     done++;
   }
   $("clientUploadBtn").disabled=false;$("clientPhotoInput").value="";
-  message("clientStatus",done+" photo(s) uploaded to selected client's private gallery.");
+  message("clientStatus",done+" file(s) uploaded to @"+username+"'s private gallery.");
 }
 function uploadSampleFile(path,file,onProgress){
  return new Promise(async(resolve,reject)=>{
