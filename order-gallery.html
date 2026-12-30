@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f8"><title>Order Photos — ishowpiyush</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7F6F2"><title>Order Photos — ishowpiyush</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f8;color:#17191c;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:900px;margin:auto;padding:24px 16px 48px}.head{padding:20px;border:1px solid #e7e9eb;border-radius:20px;background:#fff;margin-bottom:18px}.head small{color:#777d83;letter-spacing:.12em;font-size:10px}.head h1{font-size:24px;margin:8px 0}.head p{color:#687078;margin:0;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item{background:#fff;border:1px solid #e7e9eb;border-radius:16px;overflow:hidden}.item img{width:100%;height:auto;display:block;max-height:75vh;object-fit:contain;background:#f0f1f2}.item a{display:block;padding:12px;color:#17191c;text-decoration:none;font-size:13px;font-weight:650}.empty{padding:22px;background:#fff;border-radius:16px;color:#687078}
+
+/* IVORY LUXURY PALETTE */
+:root{--bg:#F7F6F2;--ink:#252525;--muted:#77736d;--line:#E8E2D8;--accent:#B7A58B}
+body{background:#F7F6F2;color:#252525}
+.top,.float{background:rgba(247,246,242,.90);border-color:#E8E2D8;box-shadow:0 12px 34px rgba(37,37,37,.08)}
+.logo,.btn,.adminlink{background:#252525;color:#F7F6F2;border-color:#252525}
+.btn.alt,.back,.social a{background:#F7F6F2;color:#252525;border-color:#E8E2D8}
+.art,.slide{background:linear-gradient(145deg,#F7F6F2,#E8E2D8);border-color:#E8E2D8}
+.orb{background:radial-gradient(circle at 35% 30%,#F7F6F2,#E8E2D8 65%,#B7A58B)}
+.tile,.form,.upload,.intro-panel,.rate-card{background:linear-gradient(145deg,#fff 0%,#F7F6F2 58%,#E8E2D8 140%);border-color:#E8E2D8;box-shadow:0 14px 30px rgba(37,37,37,.08),0 3px 8px rgba(37,37,37,.04),inset 0 1px 0 #fff}
+.intro-panel{background:linear-gradient(145deg,#fff,#F7F6F2 62%,#E8E2D8)}
+.ico,.field,.service-upload{background:#F7F6F2;border-color:#E8E2D8;color:#252525}
+.pill,.eyebrow,.brand small{color:#8c7a61}
+.float a:hover{background:#E8E2D8;color:#252525}
+.photo-card{box-shadow:0 24px 48px rgba(37,37,37,.20),0 5px 14px rgba(37,37,37,.12)}
+.head,.item,.empty{background:#fff;border-color:#E8E2D8}.item img{background:#E8E2D8}.item a{color:#252525}
 </style></head><body><main class="wrap"><header class="head"><small>ISHOWPIYUSH · CLIENT ORDER</small><h1>Uploaded photos</h1><p>All files for this order are shown together below.</p></header><section id="gallery" class="grid"></section></main>
 <script>
 (async function(){
