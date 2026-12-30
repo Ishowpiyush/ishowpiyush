@@ -40,7 +40,7 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">📷 Photography</h3><input id="photographyFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="photography" type="button">Upload Photography</button><div id="photographyStatus" class="status"></div></div>
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎨 Poster</h3><input id="posterFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="poster" type="button">Upload Poster</button><div id="posterStatus" class="status"></div></div>
-<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎬 Reel Edits</h3><input id="editsFiles" type="file" accept="video/*" multiple><button class="sampleUploadBtn" data-category="edits" type="button">Upload Reel Edits</button><div id="editsStatus" class="status" role="status"></div></div>
+<div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">🎬 Reel Edits</h3><input id="editsFiles" type="file" accept="video/*" multiple><button class="sampleUploadBtn" data-category="edits" type="button">Upload Reel Edits to Drive</button><small style="display:block;color:#77736d;margin-top:7px">Pehle Google Drive connect karo. Large videos chunk-by-chunk upload hongi.</small><div id="editsStatus" class="status" role="status"></div></div>
 </div>
 <div style="margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff"><div class="row"><h3 style="margin:0">Uploaded Samples</h3><button class="secondary" id="refreshSamplesBtn" type="button">Refresh Samples</button></div><p class="muted">Yahan se uploaded Photography, Poster aur Reel Edits ko dekh aur galti wali file delete kar sakte ho.</p><div id="sampleLibrary" class="muted">Loading samples…</div></div>
 </div>
@@ -110,26 +110,28 @@ async function uploadSampleCategory(category){
  const input=$(category+"Files"),btn=document.querySelector('.sampleUploadBtn[data-category="'+category+'"]'),status=category+"Status",files=Array.from(input.files||[]);
  if(!files.length){message(status,"Pehle files select karo.");return}
  btn.disabled=true;sampleUploadActive=true;
- const totalBytes=files.reduce((sum,file)=>sum+file.size,0),progress=files.map(()=>0),finished=files.map(()=>false);
- let completed=0,failed=null,next=0;
- const showProgress=()=>{const sent=progress.reduce((a,b)=>a+b,0),percent=totalBytes?Math.min(100,Math.round(sent/totalBytes*100)):0;message(status,"Uploading fast… "+percent+"% ("+completed+"/"+files.length+" files)")};
- const worker=async()=>{
-  while(true){
-   const i=next++;if(i>=files.length||failed)return;
-   const file=files[i],clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;
-   try{
-    await uploadSampleFile(path,file,loaded=>{progress[i]=Math.min(loaded,file.size);showProgress()});
-    progress[i]=file.size;finished[i]=true;completed++;showProgress();
-   }catch(error){failed=error;return}
-  }
- };
- showProgress();
  try{
-  await Promise.all(Array.from({length:Math.min(3,files.length)},()=>worker()));
-  if(failed)throw failed;
-  input.value="";message(status,"100% — "+completed+" file(s) uploaded successfully.");await loadSampleFiles();
- }catch(error){message(status,"Upload stopped at "+(totalBytes?Math.round(progress.reduce((a,b)=>a+b,0)/totalBytes*100):0)+"%: "+error.message)}
+  if(category==="edits"){
+   if(!driveToken)throw new Error("Pehle upar Connect Google Drive dabao, phir Reel Edits upload karo.");
+   let done=0;
+   for(const file of files){
+    message(status,"Google Drive par "+file.name+" upload ho rahi hai… 0%");
+    const driveFile=await uploadLargeDriveFile(file,(percent)=>message(status,"Google Drive upload: "+percent+"% ("+(done+1)+"/"+files.length+")"));
+    const record={id:driveFile.id,name:driveFile.name||file.name,mimeType:driveFile.mimeType||file.type||"video/mp4",size:file.size,createdAt:new Date().toISOString(),webViewLink:driveFile.webViewLink||("https://drive.google.com/file/d/"+driveFile.id+"/view")};
+    const manifestPath="edits/drive_"+driveFile.id+".drive.json";
+    const {error}=await db.storage.from("public-portfolio").upload(manifestPath,new Blob([JSON.stringify(record)],{type:"application/json"}),{upsert:false,contentType:"application/json"});
+    if(error){throw new Error("Drive par upload ho gayi, lekin Sample list save nahi hui: "+error.message+" | Drive file ID: "+driveFile.id)}
+    done++;
+   }
+   input.value="";message(status,"100% — "+done+" reel(s) Google Drive par upload ho gayi. Sample page refresh karke dekho.");
+   await loadSampleFiles();
+  }else{
+   const totalBytes=files.reduce((sum,file)=>sum+file.size,0),progress=files.map(()=>0);let completed=0,failed=null,next=0;
+   const showProgress=()=>{const sent=progress.reduce((a,b)=>a+b,0),percent=totalBytes?Math.min(100,Math.round(sent/totalBytes*100)):0;message(status,"Uploading… "+percent+"% ("+completed+"/"+files.length+" files)")};
+   const worker=async()=>{while(true){const i=next++;if(i>=files.length||failed)return;const file=files[i],clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=category+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+clean;try{await uploadSampleFile(path,file,loaded=>{progress[i]=Math.min(loaded,file.size);showProgress()});progress[i]=file.size;completed++;showProgress()}catch(error){failed=error;return}}};
+   showProgress();await Promise.all(Array.from({length:Math.min(3,files.length)},()=>worker()));if(failed)throw failed;input.value="";message(status,"100% — "+completed+" file(s) uploaded successfully.");await loadSampleFiles();
+  }
+ }catch(error){message(status,"Upload stopped: "+error.message)}
  finally{sampleUploadActive=false;btn.disabled=false}
 }
 window.addEventListener("beforeunload",event=>{
@@ -143,7 +145,7 @@ async function loadSampleFiles(){
   const {data,error}=await db.storage.from("public-portfolio").list(category,{limit:100,sortBy:{column:"created_at",order:"desc"}});
   const heading=document.createElement("h3");heading.style.margin="16px 0 4px";heading.textContent=label;area.appendChild(heading);
   if(error){const p=document.createElement("p");p.textContent="Could not load: "+error.message;area.appendChild(p);continue}
-  const files=(data||[]).filter(f=>f.name&&!f.name.endsWith(".emptyFolderPlaceholder"));
+  const files=(data||[]).filter(f=>f.name&&!f.name.endsWith(".emptyFolderPlaceholder")&&!f.name.endsWith(".drive.json"));
   if(!files.length){const p=document.createElement("p");p.className="muted";p.textContent="No files uploaded.";area.appendChild(p);continue}
   files.forEach(file=>{
    total++;const path=category+"/"+file.name;
@@ -254,18 +256,31 @@ async function listDriveFiles(){
     });
   }catch(e){area.textContent="Drive error: "+e.message}
 }
-async function uploadToDrive(file){
-  const metadata={name:file.name,mimeType:file.type||"application/octet-stream"};
-  const start=await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink",{
-    method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":metadata.mimeType,"X-Upload-Content-Length":String(file.size)},body:JSON.stringify(metadata)
+async function uploadLargeDriveFile(file,onProgress){
+ const mime=file.type||"application/octet-stream";
+ const start=await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,webViewLink",{
+  method:"POST",headers:{"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":mime,"X-Upload-Content-Length":String(file.size)},body:JSON.stringify({name:file.name,mimeType:mime})
+ });
+ const startData=await start.json().catch(()=>({}));
+ if(!start.ok)throw new Error(startData.error?.message||"Google Drive upload start failed.");
+ const sessionUrl=start.headers.get("Location");if(!sessionUrl)throw new Error("Google Drive session URL nahi mila.");
+ const chunkSize=8*1024*1024;let offset=0,result=null;
+ while(offset<file.size){
+  const end=Math.min(offset+chunkSize,file.size)-1,chunk=file.slice(offset,end+1);
+  const response=await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();xhr.open("PUT",sessionUrl);xhr.setRequestHeader("Content-Length",String(chunk.size));xhr.setRequestHeader("Content-Range","bytes "+offset+"-"+end+"/"+file.size);xhr.setRequestHeader("Content-Type",mime);
+   xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.min(99,Math.round((offset+e.loaded)/file.size*100)))};
+   xhr.onload=()=>resolve({status:xhr.status,text:xhr.responseText});xhr.onerror=()=>reject(new Error("Network error. Upload session may need to be restarted."));xhr.onabort=()=>reject(new Error("Upload cancelled."));
+   xhr.send(chunk);
   });
-  if(!start.ok)throw new Error("Could not start upload: "+(await start.text()));
-  const uploadUrl=start.headers.get("Location");
-  if(!uploadUrl)throw new Error("Google did not return an upload URL.");
-  const result=await fetch(uploadUrl,{method:"PUT",headers:{"Content-Type":metadata.mimeType},body:file});
-  const data=await result.json();
-  if(!result.ok)throw new Error(data.error?.message||"Upload failed");
-  return data;
+  if(response.status===308){offset=end+1;onProgress(Math.min(99,Math.round(offset/file.size*100)));continue}
+  if(response.status===200||response.status===201){try{result=JSON.parse(response.text)}catch{throw new Error("Google Drive response unreadable.")}offset=file.size;break}
+  let detail=response.text;try{detail=JSON.parse(detail).error?.message||detail}catch{}throw new Error("Drive chunk upload failed ("+response.status+"): "+detail);
+ }
+ if(!result?.id)throw new Error("Google Drive did not confirm the completed file.");
+ const permission=await driveFetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(result.id)+"/permissions?sendNotificationEmail=false",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"anyone",role:"reader"})});
+ if(!permission.ok){const info=await permission.json().catch(()=>({}));throw new Error("File uploaded, but public viewing permission failed: "+(info.error?.message||permission.statusText))}
+ onProgress(100);return result;
 }
 $("driveConnectBtn").addEventListener("click",()=>{
   if(!driveTokenClient)initDrive();
