@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin • IShowPiyush</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{color-scheme:light;--bg:#F7F6F2;--panel:#fffefa;--line:#E8E2D8;--muted:#77736d;--text:#252525;--accent:#B7A58B}
@@ -21,10 +21,10 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <header class="top"><div><div class="eyebrow">IShowPiyush • Control room</div><h1>Admin Panel</h1><div class="muted">Manage your uploaded files.</div></div><span class="pill">PRIVATE ACCESS</span></header>
 <section id="login" class="panel">
 <h2>Sign in</h2><p class="muted">Use your admin account to continue.</p>
-<form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form><div id="loginStatus" class="status" role="status"></div>
+<button id="passkeyBtn" type="button" style="width:100%;padding:15px;background:#B7A58B;color:#252525;border-color:#B7A58B;font-size:15px">🔐 Login with Passkey / Fingerprint</button><div id="passkeyStatus" class="status">Use your saved passkey with fingerprint, face unlock, or phone PIN.</div><div style="text-align:center;margin:12px;color:var(--muted)">— OR USE PASSWORD —</div><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form><div id="loginStatus" class="status" role="status"></div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel"><div class="row"><div><h2>Uploads</h2><div class="muted" id="signedInAs"></div></div><button class="secondary" id="logoutBtn" type="button">Log out</button></div>
+<div class="panel"><h2>🔐 Passkey security</h2><p class="muted">Register this phone once. Next time, sign in with fingerprint, face unlock, or device PIN.</p><button id="registerPasskeyBtn" type="button" class="secondary">Set up Passkey on this device</button><div id="registerPasskeyStatus" class="status"></div></div><div class="panel"><div class="row"><div><h2>Uploads</h2><div class="muted" id="signedInAs"></div></div><button class="secondary" id="logoutBtn" type="button">Log out</button></div>
 <h3>Google Drive</h3>
 <p class="muted">Connect your Google account to upload and manage files in Drive.</p>
 <button id="driveConnectBtn" type="button">Connect Google Drive</button>
@@ -43,7 +43,7 @@ const SUPABASE_URL = "https://dlopinmpvdtgqfqqawgl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6";
 const ADMIN_EMAIL = "piyushbhargav399@gmail.com";
 const BUCKET = "Upload";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{experimental:{passkey:true}}});
 const $ = id => document.getElementById(id);
 function message(id,text){$(id).textContent=text}
 function safeName(name){return String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -111,6 +111,18 @@ async function loadFiles(){
     actions.append(view,del);item.append(info,actions);$("fileList").appendChild(item);
   });
 }
+$("passkeyBtn").addEventListener("click",async()=>{
+  const btn=$("passkeyBtn");btn.disabled=true;message("passkeyStatus","Waiting for your device passkey…");
+  try{const {data,error}=await db.auth.signInWithPasskey();if(error)throw error;await showDashboard(data.user);}
+  catch(e){message("passkeyStatus",e.message||"Passkey sign-in failed. Use email and password, then set up a passkey.");}
+  finally{btn.disabled=false;}
+});
+$("registerPasskeyBtn").addEventListener("click",async()=>{
+  const btn=$("registerPasskeyBtn");btn.disabled=true;message("registerPasskeyStatus","Starting secure passkey setup…");
+  try{const {data,error}=await db.auth.registerPasskey();if(error)throw error;message("registerPasskeyStatus","Passkey registered. Next time use the Passkey button.");}
+  catch(e){message("registerPasskeyStatus",e.message||"Could not register passkey.");}
+  finally{btn.disabled=false;}
+});
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();$("loginBtn").disabled=true;message("loginStatus","Signing in…");
   const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
