@@ -5,8 +5,24 @@
 <title>Client Gallery • IShowPiyush</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:light;--bg:#f7f8f8;--panel:#ffffff;--line:#e7e9eb;--muted:#777d83;--text:#17191c;--accent:#17191c}
+:root{color-scheme:light;--bg:#F7F6F2;--panel:#fff;--line:#E8E2D8;--muted:#77736d;--text:#252525;--accent:#252525}
 *{box-sizing:border-box}body{margin:0;padding:24px 14px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui;min-height:100vh}main{max-width:720px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 10px 30px #17191c08}h1{margin:4px 0 18px;font-size:32px}.muted,.status{color:var(--muted)}label{display:block;margin-top:12px}input,button{font:inherit;padding:12px;border-radius:10px}input{display:block;width:100%;background:#fafbfb;color:var(--text);border:1px solid var(--line);margin:6px 0}button{border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer;margin:8px 8px 0 0}.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}.hidden{display:none}.file{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;overflow-wrap:anywhere}a{color:var(--text)}@media(max-width:520px){.file{align-items:flex-start;flex-direction:column}}
+
+/* IVORY LUXURY PALETTE */
+:root{--bg:#F7F6F2;--ink:#252525;--muted:#77736d;--line:#E8E2D8;--accent:#B7A58B}
+body{background:#F7F6F2;color:#252525}
+.top,.float{background:rgba(247,246,242,.90);border-color:#E8E2D8;box-shadow:0 12px 34px rgba(37,37,37,.08)}
+.logo,.btn,.adminlink{background:#252525;color:#F7F6F2;border-color:#252525}
+.btn.alt,.back,.social a{background:#F7F6F2;color:#252525;border-color:#E8E2D8}
+.art,.slide{background:linear-gradient(145deg,#F7F6F2,#E8E2D8);border-color:#E8E2D8}
+.orb{background:radial-gradient(circle at 35% 30%,#F7F6F2,#E8E2D8 65%,#B7A58B)}
+.tile,.form,.upload,.intro-panel,.rate-card{background:linear-gradient(145deg,#fff 0%,#F7F6F2 58%,#E8E2D8 140%);border-color:#E8E2D8;box-shadow:0 14px 30px rgba(37,37,37,.08),0 3px 8px rgba(37,37,37,.04),inset 0 1px 0 #fff}
+.intro-panel{background:linear-gradient(145deg,#fff,#F7F6F2 62%,#E8E2D8)}
+.ico,.field,.service-upload{background:#F7F6F2;border-color:#E8E2D8;color:#252525}
+.pill,.eyebrow,.brand small{color:#8c7a61}
+.float a:hover{background:#E8E2D8;color:#252525}
+.photo-card{box-shadow:0 24px 48px rgba(37,37,37,.20),0 5px 14px rgba(37,37,37,.12)}
+.panel{background:#fff;border-color:#E8E2D8;box-shadow:0 12px 30px rgba(37,37,37,.07)}input{background:#F7F6F2;border-color:#E8E2D8}.secondary{background:#F7F6F2;color:#252525;border-color:#E8E2D8}
 </style></head>
 <body><main>
 <div class="muted">ISHOWPIYUSH • PRIVATE CLIENT AREA</div><h1>Client Gallery</h1>
