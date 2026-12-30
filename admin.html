@@ -268,7 +268,7 @@ async function uploadLargeDriveFile(file,onProgress){
  while(offset<file.size){
   const end=Math.min(offset+chunkSize,file.size)-1,chunk=file.slice(offset,end+1);
   const response=await new Promise((resolve,reject)=>{
-   const xhr=new XMLHttpRequest();xhr.open("PUT",sessionUrl);xhr.setRequestHeader("Content-Length",String(chunk.size));xhr.setRequestHeader("Content-Range","bytes "+offset+"-"+end+"/"+file.size);xhr.setRequestHeader("Content-Type",mime);
+   const xhr=new XMLHttpRequest();xhr.open("PUT",sessionUrl);xhr.setRequestHeader("Content-Range","bytes "+offset+"-"+end+"/"+file.size);xhr.setRequestHeader("Content-Type",mime);
    xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.min(99,Math.round((offset+e.loaded)/file.size*100)))};
    xhr.onload=()=>resolve({status:xhr.status,text:xhr.responseText});xhr.onerror=()=>reject(new Error("Network error. Upload session may need to be restarted."));xhr.onabort=()=>reject(new Error("Upload cancelled."));
    xhr.send(chunk);
