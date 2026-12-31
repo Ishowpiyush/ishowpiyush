@@ -279,11 +279,25 @@ const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co'
 const adminAuthDb=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6',{auth:{storageKey:'ip-admin-auth'}});
 (async()=>{
  try{
-  const params=new URLSearchParams(location.search),raw=(params.get('utm_source')||document.referrer||'').toLowerCase();
+  const params=new URLSearchParams(location.search);
+  const tagged=(params.get('utm_source')||'').trim().toLowerCase();
+  const ref=(document.referrer||'').toLowerCase();
+  const raw=tagged||ref;
   let source='other';
   if(/instagram|l\.instagram/.test(raw))source='instagram';
-  else if(/google\./.test(raw)||raw==='google')source='google';
   else if(/whatsapp|wa\.me/.test(raw))source='whatsapp';
+  else if(/snapchat|snap\.com/.test(raw))source='snapchat';
+  else if(/facebook|fb\.com|fb\.me/.test(raw))source='facebook';
+  else if(/youtube|youtu\.be/.test(raw))source='youtube';
+  else if(/tiktok/.test(raw))source='tiktok';
+  else if(/telegram|t\.me/.test(raw))source='telegram';
+  else if(/twitter|x\.com|t\.co/.test(raw))source='x';
+  else if(/linkedin/.test(raw))source='linkedin';
+  else if(/pinterest/.test(raw))source='pinterest';
+  else if(/google\.|google$/.test(raw))source='google';
+  else if(/bing\.|duckduckgo|yahoo\./.test(raw))source='search';
+  else if(!raw)source='direct';
+  else if(tagged)source=tagged.replace(/[^a-z0-9_-]/g,'').slice(0,30)||'other';
   const {data:{session}}=await adminAuthDb.auth.getSession();
   const tracker=session?.user?.email?.toLowerCase()==='piyushbhargav399@gmail.com'?adminAuthDb:db;
   await tracker.rpc('record_profile_visit',{p_source:source});
