@@ -29,6 +29,10 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 </section>
 <section id="dashboard" class="hidden"><div class="panel" id="visitAnalytics">
 <div class="row"><div><h2>📊 Profile Visits</h2><p class="muted">Profile page visits — India time</p></div><button class="secondary" id="refreshVisitStats" type="button">Refresh stats</button></div>
+<div class="visit-grid" style="margin-bottom:14px">
+<div class="visit-card"><span>Client sign-ups</span><strong id="clientSignupCount">—</strong><small>Total registered client accounts</small></div>
+<div class="visit-card"><span>Admin accounts</span><strong id="adminSignupCount">—</strong><small>Admin account(s) registered</small></div>
+</div>
 <div class="visit-grid">
 <div class="visit-card"><span>Public visitors today</span><strong id="visitorsToday">—</strong><small>Monthly: <b id="visitorsMonth">—</b></small></div>
 <div class="visit-card"><span>Admin profile visits</span><strong id="adminToday">—</strong><small>Monthly: <b id="adminMonth">—</b></small></div>
@@ -79,9 +83,17 @@ async function showDashboard(user){
   await clientSessionDb.auth.signOut();
   localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");
   $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden");
-  message("signedInAs","Signed in as "+user.email); watchClientRequests(); await loadVisitStats(); await loadFiles(); await loadClients(); await loadSampleFiles();
+  message("signedInAs","Signed in as "+user.email); watchClientRequests(); await loadSignupStats(); await loadVisitStats(); await loadFiles(); await loadClients(); await loadSampleFiles();
 }
 
+async function loadSignupStats(){
+ const status=$("visitStatsStatus");
+ const {data,error}=await db.rpc("get_admin_signup_counts");
+ if(error){status.textContent="Could not load sign-up counts: "+error.message;return}
+ const counts=Array.isArray(data)?data[0]:data;
+ $("clientSignupCount").textContent=String(counts?.client_signups??0);
+ $("adminSignupCount").textContent=String(counts?.admin_accounts??0);
+}
 async function loadVisitStats(){
  const status=$("visitStatsStatus");status.textContent="Loading visit statistics…";
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
