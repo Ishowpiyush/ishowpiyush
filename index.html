@@ -128,6 +128,30 @@ body{background:#F7F6F2;color:#252525}
 .signin-separator{display:flex;align-items:center;gap:10px;margin:19px 0 4px;color:#8c7a61;font-size:9px;font-weight:800;letter-spacing:.1em}
 .signin-separator:before,.signin-separator:after{content:'';height:1px;flex:1;background:#E8E2D8}
 .signin-foot{font-size:10px;margin:14px 0 0}
+
+/* Compact sign-in dialog and balanced responsive layout */
+.signin-overlay{padding:12px}
+.signin-panel{width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:19px;border-radius:20px}
+.signin-panel h2{font-size:23px;line-height:1.08;margin:8px 34px 5px 0}
+.signin-note{font-size:11px;line-height:1.45;margin:6px 0}
+.signin-form,.signin-alt-form{gap:7px;margin-top:10px}
+.signin-panel .field{padding:10px 11px;font-size:12px;border-radius:10px}
+.signin-panel .btn{padding:10px 13px;font-size:11px;border-radius:10px}
+.signin-separator{margin:12px 0 2px;font-size:8px}
+.signin-foot{font-size:9px;line-height:1.4;margin:9px 0 0}
+@media(max-width:720px){
+ .signin-overlay{padding:10px}
+ .signin-panel{width:min(350px,calc(100vw - 20px));padding:17px;max-height:calc(100dvh - 20px)}
+ .signin-panel h2{font-size:21px}
+}
+@media(max-height:620px){
+ .signin-panel{max-height:calc(100dvh - 16px);padding:13px}
+ .signin-panel h2{font-size:20px;margin-top:5px}
+ .signin-form,.signin-alt-form{margin-top:7px;gap:6px}
+ .signin-separator{margin:8px 0 0}
+ .signin-foot{margin-top:6px}
+}
+
 </style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="IShowPiyush Creative Studio"><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
@@ -199,7 +223,7 @@ body{background:#F7F6F2;color:#252525}
 const photoStage=document.getElementById('photoStage');
 if(photoStage){
  const cards=[...photoStage.querySelectorAll('.photo-card')];let active=0,startX=0,dragging=false;
- function paint(){const n=cards.length;cards.forEach((card,i)=>{let d=(i-active+n)%n;if(d>n/2)d-=n;const a=Math.abs(d);const visible=a<=3;const s=Math.sign(d);const x=d===0?0:s*(a===1?126:a===2?215:285);const y=d===0?0:s*(a===1?7:a===2?15:22);const z=d===0?145:(a===1?15:a===2?-95:-185);const ry=d===0?0:-s*(a===1?24:a===2?35:46);const rz=d===0?0:s*(a===1?9:a===2?14:18);const scale=d===0?1:(a===1?.78:a===2?.63:.50);card.style.opacity=visible?(a===3?'.88':'1'):'0';card.style.pointerEvents=d===0?'auto':'none';card.style.zIndex=String(40-a);card.style.filter=d===0?'none':'saturate(.95)';card.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+ry+'deg) rotateZ('+rz+'deg) scale('+scale+')';});}
+ function paint(){const n=cards.length;cards.forEach((card,i)=>{let d=(i-active+n)%n;if(d>=n/2)d-=n;const a=Math.abs(d);const visible=a<=3;const s=Math.sign(d);const x=d===0?0:s*(a===1?126:a===2?215:285);const y=d===0?0:s*(a===1?7:a===2?15:22);const z=d===0?145:(a===1?15:a===2?-95:-185);const ry=d===0?0:-s*(a===1?24:a===2?35:46);const rz=d===0?0:s*(a===1?9:a===2?14:18);const scale=d===0?1:(a===1?.78:a===2?.63:.50);card.style.opacity=visible?(a===3?'.88':'1'):'0';card.style.pointerEvents=d===0?'auto':'none';card.style.zIndex=String(40-a);card.style.filter=d===0?'none':'saturate(.95)';card.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+ry+'deg) rotateZ('+rz+'deg) scale('+scale+')';});}
  function move(dir){active=(active+dir+cards.length)%cards.length;paint();}
  photoStage.addEventListener('pointerdown',e=>{startX=e.clientX;dragging=true;photoStage.setPointerCapture(e.pointerId)});
  photoStage.addEventListener('pointerup',e=>{if(!dragging)return;const dx=e.clientX-startX;if(Math.abs(dx)>24)move(dx<0?1:-1);dragging=false});
