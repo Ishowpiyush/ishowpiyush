@@ -36,7 +36,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const BUCKET="client-gallery";
 async function loadGallery(user){
- $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
+ $("gallery").classList.remove("hidden");
  const area=$("files");area.textContent="Loading photos…";
  let {data:profile,error:profileError}=await db.from("client_profiles").select("username").eq("id",user.id).maybeSingle();
  if(profileError){area.textContent="Could not verify client profile: "+profileError.message;return}
@@ -48,6 +48,7 @@ async function loadGallery(user){
   profile={username};
  }
  const folder=profile.username;
+ watchMyGallery(folder);
  const {data,error}=await db.storage.from(BUCKET).list(folder,{limit:200,sortBy:{column:"created_at",order:"desc"}});
  if(error){area.textContent="Could not load gallery: "+error.message;return}
  area.innerHTML="";
