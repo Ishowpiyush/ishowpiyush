@@ -64,7 +64,7 @@ async function loadGallery(user){
 async function checkSession(){const {data:{session},error}=await db.auth.getSession();if(session){await loadGallery(session.user);return;} $("gallery").classList.add("hidden");$("sessionMessage").classList.remove("hidden");const remembered=localStorage.getItem("ip_client_label");$("sessionText").textContent=remembered?"Signed-in badge (@"+remembered+") mila, lekin secure client session nahi mila. Main website par dobara sign in karein.":"Client Gallery dekhne ke liye main website par sign in karein.";if(error) $("sessionText").textContent+=" ("+error.message+")";}
 $("logout").addEventListener("click",async()=>{
  if(!window.confirm("Are you sure you want to log out?"))return;
- const {error}=await db.auth.signOut();if(error){status("Logout nahi hua: "+error.message);return;}
+ const {error}=await db.auth.signOut();if(error){$("sessionText").textContent="Logout nahi hua: "+error.message;return;}
  localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");$("gallery").classList.add("hidden");$("sessionMessage").classList.remove("hidden");$("sessionText").textContent="Logged out. Main website par wapas ja rahe hain…";window.location.replace("/");
 });
 db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");}});
