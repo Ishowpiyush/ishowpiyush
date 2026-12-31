@@ -26,10 +26,7 @@ body{background:#F7F6F2;color:#252525}
 </style></head>
 <body><main>
 <div class="muted">ISHOWPIYUSH • PRIVATE CLIENT AREA</div><h1>Client Gallery</h1>
-<section id="auth" class="panel hidden"><h2>Client account</h2><p class="muted">Apna username aur password use karein. Username mein letters, numbers, spaces aur special characters use kar sakte hain (max 64).</p>
-<label>Username</label><input id="username" autocomplete="username" maxlength="64" placeholder="Your username">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
-<button id="signup">Create account</button><button id="login" class="secondary">Log in</button><div id="authStatus" class="status" role="status"></div></section>
+<section id="sessionMessage" class="panel hidden"><h2>Client session required</h2><p class="muted" id="sessionText">Please sign in from the main website first.</p><a href="/">Back to website</a></section>
 <section id="gallery" class="panel hidden"><button id="logout" class="secondary">Log out</button><h2>Your photos</h2><p class="muted">Only photos assigned to your account appear here.</p><div id="files" class="status">Loading…</div></section>
 </main>
 <script>
@@ -38,10 +35,6 @@ const SUPABASE_KEY="sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const BUCKET="client-gallery";
-function username(){return $("username").value.trim().toLowerCase()}
-function internalEmail(u){const hex=Array.from(new TextEncoder().encode(u),b=>b.toString(16).padStart(2,"0")).join("");return "u"+hex+"@clients.ishowpiyush.invalid"}
-function status(t){$("authStatus").textContent=t}
-function valid(u){return !!u&&u.length<=64&&!/[\/\\\u0000-\u001F\u007F]/.test(u)}
 async function loadGallery(user){
  $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
  const area=$("files");area.textContent="Loading photos…";
@@ -68,28 +61,11 @@ async function loadGallery(user){
   row.append(name,btn);area.append(row);
  }
 }
-async function checkSession(){const {data:{session}}=await db.auth.getSession();if(session){await loadGallery(session.user)}else{$("auth").classList.remove("hidden")}}
-$("signup").addEventListener("click",async()=>{
- const u=username(),p=$("password").value;
- if(!valid(u)){status("Username 1–64 characters ka rakhein. Slash aur line-break allowed nahi hain.");return}
- if(p.length<8){status("Password kam se kam 8 characters ka rakhein.");return}
- $("signup").disabled=true;status("Account ban raha hai…");
- const {data,error}=await db.auth.signUp({email:internalEmail(u),password:p,options:{data:{username:u}}});
- $("signup").disabled=false;
- if(error){status(error.message);return}
- if(data.session){await loadGallery(data.user)}else{status("Account request ho gayi. Admin se email confirmation setting check karwani hogi; phir login karein.")}
-});
-$("login").addEventListener("click",async()=>{
- const u=username(),p=$("password").value;
- if(!valid(u)||!p){status("Valid username aur password bharein.");return}
- $("login").disabled=true;status("Logging in…");
- const {data,error}=await db.auth.signInWithPassword({email:internalEmail(u),password:p});
- $("login").disabled=false;if(error){status("Login nahi hua: "+error.message);return}await loadGallery(data.user);
-});
+async function checkSession(){const {data:{session},error}=await db.auth.getSession();if(session){await loadGallery(session.user);return;} $("gallery").classList.add("hidden");$("sessionMessage").classList.remove("hidden");const remembered=localStorage.getItem("ip_client_label");$("sessionText").textContent=remembered?"Signed-in badge (@"+remembered+") mila, lekin secure client session nahi mila. Main website par dobara sign in karein.":"Client Gallery dekhne ke liye main website par sign in karein.";if(error) $("sessionText").textContent+=" ("+error.message+")";}
 $("logout").addEventListener("click",async()=>{
  if(!window.confirm("Are you sure you want to log out?"))return;
  const {error}=await db.auth.signOut();if(error){status("Logout nahi hua: "+error.message);return;}
- localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");$("gallery").classList.add("hidden");$("auth").classList.remove("hidden");$("password").value="";status("Logged out. Website se bhi sign out ho gaye.");window.location.replace("/");
+ localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");$("gallery").classList.add("hidden");$("sessionMessage").classList.remove("hidden");$("sessionText").textContent="Logged out. Main website par wapas ja rahe hain…";window.location.replace("/");
 });
 db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");}});
 checkSession();
