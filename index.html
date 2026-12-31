@@ -112,6 +112,9 @@ body{background:#F7F6F2;color:#252525}
  const newText='MORE CREATION';
  const amplitude=32*Math.PI/180;
  const period=5200;
+ const boxRect=box.getBoundingClientRect();
+ const headingRect=heading.getBoundingClientRect();
+ box.style.setProperty('--pendulum-length',(headingRect.bottom-boxRect.top+12)+'px');
  let raf=0;
  function frame(now){
   const phase=(now%period)/period*Math.PI*2;
