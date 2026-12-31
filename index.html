@@ -78,7 +78,7 @@ body{background:#F7F6F2;color:#252525}
 
 .logo{width:62px!important;min-width:62px!important;height:62px!important;padding:4px 2px!important;gap:3px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}.logo b{display:block!important;font-size:17px!important;line-height:1!important;letter-spacing:-.06em!important}.logo strong{display:block!important;width:100%!important;max-width:100%!important;font-size:7px!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;overflow:hidden!important}.logo small{display:block!important;width:100%!important;max-width:100%!important;font-size:5.7px!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;overflow:hidden!important;color:#B7A58B!important}</style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="IShowPiyush Creative Studio"><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
-<main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current">Less noise.<br>More creation.</span><span class="wipe-layer wipe-next" aria-hidden="true">Less noise.<br>More creation.</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
+<main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
 <div class="photo-wheel">
 <div class="photo-card center-art"><svg viewBox="0 0 190 270" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Illustrated girl holding her cheeks"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f7e9df"/><stop offset="1" stop-color="#d8c7c0"/></linearGradient></defs><rect width="190" height="270" fill="url(#bg)"/><path d="M22 270V211Q27 167 95 166Q163 167 168 211V270" fill="#8a6664"/><path d="M48 105Q42 24 96 24Q151 25 144 111L136 174H53Z" fill="#332a2b"/><ellipse cx="95" cy="111" rx="48" ry="62" fill="#e8b99f"/><path d="M48 101Q44 38 96 33Q145 34 144 100Q126 75 111 64Q87 83 48 82Z" fill="#332a2b"/><path d="M39 120Q28 108 26 127Q28 151 55 153L66 139M151 120Q162 108 164 127Q162 151 135 153L124 139" fill="none" stroke="#e8b99f" stroke-width="15" stroke-linecap="round"/><path d="M59 119Q69 112 78 119M112 119Q121 112 131 119" fill="none" stroke="#332a2b" stroke-width="4" stroke-linecap="round"/><path d="M84 146Q95 153 106 146" fill="none" stroke="#a75d5c" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="137" r="9" fill="#df9e8f" opacity=".65"/><circle cx="121" cy="137" r="9" fill="#df9e8f" opacity=".65"/><path d="M53 270Q53 213 95 207Q137 213 137 270" fill="#f1d9ce"/><path d="M48 111Q44 139 61 156M142 111Q146 139 129 156" fill="none" stroke="#332a2b" stroke-width="9" stroke-linecap="round"/></svg></div>
 <div class="photo-card" style="background-position:0% center"></div>
@@ -100,46 +100,28 @@ body{background:#F7F6F2;color:#252525}
 <script>
 
 
-// Pendulum-aligned two-colour text wipe.
+// Pendulum-driven single-line word reveal, using the approved second demo behaviour.
 (()=>{
  const box=document.querySelector('.hero-copy-box');
  const pend=box?.querySelector('.pendulum');
  const heading=box?.querySelector('.pendulum-wipe');
- const current=heading?.querySelector('.wipe-current');
- const next=heading?.querySelector('.wipe-next');
- if(!box||!pend||!heading||!current||!next)return;
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){pend.style.display='none';next.style.display='none';return;}
- const phrases=['Less noise. More creation.','Your ideas. My creativity.','Creative edits, made with purpose.','Stay connected.'];
- const amplitude=38*Math.PI/180,period=4200;
- let index=0,lastPeak=0,raf=0;
- const format=s=>s.replace('. ','.<br>');
- current.innerHTML=format(phrases[0]);
- next.innerHTML=format(phrases[1]);
+ const text=heading?.querySelector('#pendulumHeadline');
+ if(!box||!pend||!heading||!text)return;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){pend.style.display='none';return;}
+ const oldText='LESS NOISE';
+ const newText='MORE CREATION';
+ const amplitude=32*Math.PI/180;
+ const period=5200;
+ let raf=0;
  function frame(now){
   const phase=(now%period)/period*Math.PI*2;
   const angle=amplitude*Math.sin(phase);
-  const velocity=Math.cos(phase);
   pend.style.transform='rotate('+angle+'rad)';
-  const br=box.getBoundingClientRect();
-  const hr=heading.getBoundingClientRect();
-  const pivotX=br.left+br.width/2-hr.left;
-  const yTop=hr.top-br.top;
-  const yBottom=hr.bottom-br.top;
-  box.style.setProperty('--pendulum-length',(yBottom+12)+'px');
-  const xTop=pivotX+yTop*Math.tan(angle);
-  const xBottom=pivotX+yBottom*Math.tan(angle);
-  const pTop=xTop/hr.width*100;
-  const pBottom=xBottom/hr.width*100;
-  // The dark layer occupies only the left side of the moving string;
-  // the warm layer remains visible on the opposite side.
-  next.style.clipPath='polygon(0% 0%,'+pTop+'% 0%,'+pBottom+'% 100%,0% 100%)';
-  const peak=Math.sign(velocity);
-  if(lastPeak&&peak!==lastPeak){
-   current.innerHTML=next.innerHTML;
-   index=(index+1)%phrases.length;
-   next.innerHTML=format(phrases[(index+1)%phrases.length]);
-  }
-  lastPeak=peak;
+  const progress=(Math.sin(phase)+1)/2;
+  const count=Math.round(progress*Math.max(oldText.length,newText.length));
+  const left=oldText.slice(0,Math.max(0,oldText.length-count));
+  const right=newText.slice(Math.max(0,newText.length-count));
+  text.textContent=left+(left&&right?' ':'')+right;
   raf=requestAnimationFrame(frame);
  }
  raf=requestAnimationFrame(frame);
