@@ -109,7 +109,7 @@ body{background:#F7F6F2;color:#252525}
  function frame(now){
   const phase=(now%period)/period*Math.PI*2,angle=amplitude*Math.sin(phase),deg=angle*180/Math.PI;
   pend.style.transform='rotate('+deg+'deg)';
-  const tone=Math.sin(phase)>=0?'#252525':'#8B6748';pend.style.color=tone;
+  pend.style.color='#252525';
   const boxRect=box.getBoundingClientRect(),hRect=heading.getBoundingClientRect();
   const buttonTop=button?button.getBoundingClientRect().top-boxRect.top:boxRect.height-55;
   const badgeSize=38,pendulumLength=Math.max(100,buttonTop-badgeSize-12);
