@@ -202,16 +202,11 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
  <section class="signin-panel" role="dialog" aria-modal="true" aria-labelledby="signinTitle">
   <button class="signin-close" id="signinClose" type="button" aria-label="Close">×</button>
   <div class="eyebrow">ISHOWPIYUSH / CLIENT ACCESS</div><h2 id="signinTitle">Sign in before ordering.</h2>
-  <p class="signin-note" id="signinNote">Sign in to register your username for the client gallery. After sign in, you will return to the home page.</p>
-  <form id="signinForm" class="signin-form"><input class="field" id="signinUsername" autocomplete="username" placeholder="Username" required>
-   <div class="password-wrap"><input class="field" id="signinPassword" type="password" autocomplete="current-password" placeholder="Password" required><label><input id="showSigninPassword" type="checkbox"> Show password</label></div>
-   <button class="btn" type="submit">Sign in ↗</button></form>
-  <div class="signin-separator"><span>OR CONTINUE WITH</span></div>
-  <div class="signin-options">
-   <button class="signin-option" id="continueGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.2 11.4-8.2Z"/></svg><span>Continue with Google</span></button>
-   <button class="signin-option" id="continueMobile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5h4M11 19h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Continue with mobile</span></button>
-  </div>
-  <p class="signin-foot">Important: this is currently a username registration only. The password is not verified or saved, and Google/mobile options do not verify identity.</p>
+  <p class="signin-note" id="signinNote">Order karne se pehle apna client username aur password set karein. Pehli baar account banega; agli baar isi se sign in hoga.</p>
+  <form id="signinForm" class="signin-form"><input class="field" id="signinUsername" autocomplete="username" placeholder="Choose username" required maxlength="64">
+   <div class="password-wrap"><input class="field" id="signinPassword" type="password" autocomplete="new-password" placeholder="Create password (min. 8 characters)" minlength="8" required><label><input id="showSigninPassword" type="checkbox"> Show password</label></div>
+   <button class="btn" type="submit">Create account / Sign in ↗</button></form>
+  <p class="signin-foot">Your username and password will also open your private Client Gallery. Password is securely handled by Supabase Auth.</p>
  </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -276,8 +271,8 @@ document.querySelectorAll('.service-files').forEach(input=>{
   label.textContent=input.files.length?[...input.files].map(f=>f.name).join(', '):'No files selected';
  });
 });
+const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
 async function uploadOrderFiles(files){
- const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
  const orderId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/-/g,'');
  const uploaded=[];
  for(const file of files){
@@ -299,37 +294,66 @@ function openOrderWhatsApp(details,orderId){
  const message=details+'\n\n*Uploaded photos (view all together):*\n'+galleryUrl;
  location.href='https://wa.me/918239658471?text='+encodeURIComponent(message);
 }
-async function registerGalleryUsername(raw){
+function normalizeClientUsername(raw){
  const username=String(raw||'').trim().replace(/^@/,'').toLowerCase();
  if(!username||username.length>64||/[\/\\\u0000-\u001F\u007F]/.test(username))throw new Error('Username 1–64 characters ka ho sakta hai. Slash aur line-break allowed nahi hain.');
- const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
+ return username;
+}
+function clientInternalEmail(username){
+ const hex=Array.from(new TextEncoder().encode(username),b=>b.toString(16).padStart(2,'0')).join('');
+ return 'u'+hex+'@clients.ishowpiyush.invalid';
+}
+async function ensureClientProfile(user,username){
+ const {data:existing,error:readError}=await db.from('client_profiles').select('id,username').eq('id',user.id).maybeSingle();
+ if(readError)throw readError;
+ if(existing)return existing.username;
+ const {error}=await db.from('client_profiles').insert({id:user.id,username});
+ if(error)throw error;
+ return username;
+}
+async function registerGalleryUsername(username){
  const {error}=await db.from('client_gallery_requests').insert({username});
  if(error&&error.code!=='23505')throw error;
  return username;
 }
 let pendingServiceButton=null;
 function signedIn(){return localStorage.getItem('ip_client_signed_in')==='yes';}
-function updateClientSessionBadge(){const badge=document.getElementById('clientSessionBadge');if(!badge)return;const username=localStorage.getItem('ip_client_label');if(signedIn()&&username){badge.textContent='Client: @'+username;badge.hidden=false;}else{badge.textContent='';badge.hidden=true;}}
+function updateClientSessionBadge(){const badge=document.getElementById('clientSessionBadge');if(!badge)return;const username=localStorage.getItem('ip_client_label');if(signedIn()&&username){badge.textContent='Client: '+username;badge.hidden=false;}else{badge.textContent='';badge.hidden=true;}}
 updateClientSessionBadge();
 window.addEventListener('storage',e=>{if(e.key==='ip_client_signed_in'||e.key==='ip_client_label')updateClientSessionBadge();});
 function showSignIn(button){pendingServiceButton=button;const o=document.getElementById('signinOverlay');o.classList.add('open');o.setAttribute('aria-hidden','false');}
-async function finishSignIn(label){
- const note=document.getElementById('signinNote');
+async function finishSignIn(label,password){
+ const note=document.getElementById('signinNote'),submit=document.querySelector('#signinForm button[type="submit"]');
+ submit.disabled=true;note.textContent='Account check ho raha hai…';
  try{
-  const username=await registerGalleryUsername(label);
-  localStorage.setItem('ip_client_signed_in','yes');localStorage.setItem('ip_client_label',username);
-  const o=document.getElementById('signinOverlay');o.classList.remove('open');o.setAttribute('aria-hidden','true');
+  const username=normalizeClientUsername(label),pass=String(password||'');
+  if(pass.length<8)throw new Error('Password kam se kam 8 characters ka hona chahiye.');
+  const email=clientInternalEmail(username);
+  let result=await db.auth.signUp({email,password:pass,options:{data:{username}}});
+  if(result.error||!result.data.session){
+   const login=await db.auth.signInWithPassword({email,password:pass});
+   if(login.error||!login.data.session){
+    if(!result.error&&result.data.user&&!result.data.session)throw new Error('Account ban gaya, lekin Supabase email confirmation maang raha hai. Is username-based account ke liye email confirmation off hona zaroori hai.');
+    throw new Error(login.error?.message||result.error?.message||'Username/password check karein.');
+   }
+   result={data:login.data,error:null};
+  }
+  const savedUsername=await ensureClientProfile(result.data.user,username);
+  await registerGalleryUsername(savedUsername);
+  localStorage.setItem('ip_client_signed_in','yes');localStorage.setItem('ip_client_label',savedUsername);
+  const overlay=document.getElementById('signinOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
   pendingServiceButton=null;updateClientSessionBadge();window.scrollTo({top:0,behavior:'smooth'});
- }catch(error){note.textContent='Could not register username: '+(error.message||'Please try again.');}
+ }catch(error){note.textContent=error.message||'Account create/sign in nahi hua. Please try again.';}
+ finally{submit.disabled=false;}
 }
 document.getElementById('signinClose').addEventListener('click',()=>{document.getElementById('signinOverlay').classList.remove('open');pendingServiceButton=null;});
 document.getElementById('signinOverlay').addEventListener('click',e=>{if(e.target.id==='signinOverlay'){e.currentTarget.classList.remove('open');pendingServiceButton=null;}});
 document.getElementById('showSigninPassword').addEventListener('change',e=>{document.getElementById('signinPassword').type=e.target.checked?'text':'password';});
-document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();const username=document.getElementById('signinUsername').value.trim();if(!username){document.getElementById('signinNote').textContent='Please enter a username.';return;}finishSignIn(username);});
-document.getElementById('continueGoogle').addEventListener('click',()=>{const email=prompt('Enter your Google email address');if(email===null)return;const value=email.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){alert('Please enter a valid email address.');return;}const username=prompt('Choose your client gallery username');if(username===null)return;finishSignIn(username);});
-document.getElementById('continueMobile').addEventListener('click',()=>{const mobile=prompt('Enter your mobile number');if(mobile===null)return;const value=mobile.trim();if(!/^[+0-9 ()-]{7,18}$/.test(value)){alert('Please enter a valid mobile number.');return;}const username=prompt('Choose your client gallery username');if(username===null)return;finishSignIn(username);});
-async function sendServiceOrder(button){
+document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();finishSignIn(document.getElementById('signinUsername').value,document.getElementById('signinPassword').value);});
+ async function sendServiceOrder(button){
  if(!signedIn()){showSignIn(button);return;}
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){localStorage.removeItem('ip_client_signed_in');localStorage.removeItem('ip_client_label');updateClientSessionBadge();showSignIn(button);return;}
  const card=button.closest('.tile');const input=card.querySelector('.service-files');const files=[...(input?.files||[])];
  const service=button.dataset.service;const price=button.dataset.price;const design=card.querySelector('.design-type')?.value||'';
  if(service==='Custom Photo Design'&&!design){alert('Please select the photo design type.');return;}
