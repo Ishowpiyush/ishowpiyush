@@ -79,6 +79,7 @@ $("login").addEventListener("click",async()=>{
  const {data,error}=await db.auth.signInWithPassword({email:internalEmail(u),password:p});
  $("login").disabled=false;if(error){status("Login nahi hua: "+error.message);return}await loadGallery(data.user);
 });
-$("logout").addEventListener("click",async()=>{await db.auth.signOut();$("gallery").classList.add("hidden");$("auth").classList.remove("hidden");$("password").value="";status("Logged out.")});
+$("logout").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error){status("Logout nahi hua: "+error.message);return;}localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");$("gallery").classList.add("hidden");$("auth").classList.remove("hidden");$("password").value="";status("Logged out. Website se bhi sign out ho gaye.");window.location.replace("/");});
+db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");}});
 checkSession();
 </script></body></html>
