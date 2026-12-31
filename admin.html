@@ -257,7 +257,13 @@ $("loginForm").addEventListener("submit",async e=>{
   $("loginBtn").disabled=false;
   if(error){message("loginStatus",error.message);return} await showDashboard(data.user);
 });
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");message("loginStatus","Signed out.")});
+$("logoutBtn").addEventListener("click",async()=>{
+ if(!window.confirm("Are you sure you want to log out?"))return;
+ const results=await Promise.all([db.auth.signOut(),clientSessionDb.auth.signOut()]);
+ const failed=results.find(result=>result.error);if(failed){message("loginStatus","Logout nahi hua: "+failed.error.message);return;}
+ localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");
+ $("dashboard").classList.add("hidden");$("login").classList.remove("hidden");message("loginStatus","Signed out.");
+});
 $("refreshBtn").addEventListener("click",loadFiles);
 const GOOGLE_CLIENT_ID = "212486338661-7a339s9hnnac4ucu96g71ik8ddcokq7s.apps.googleusercontent.com";
 let driveToken = null;
