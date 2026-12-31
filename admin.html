@@ -62,9 +62,16 @@ async function showDashboard(user){
     message("loginStatus","This account is not authorized."); return;
   }
   $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden");
-  message("signedInAs","Signed in as "+user.email); await loadFiles(); await loadClients(); await loadSampleFiles();
+  message("signedInAs","Signed in as "+user.email); watchClientRequests(); await loadFiles(); await loadClients(); await loadSampleFiles();
 }
 let allClientNames=[];
+let clientRequestsChannel=null;
+function watchClientRequests(){
+ if(clientRequestsChannel)return;
+ clientRequestsChannel=db.channel('client-gallery-requests-live')
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'client_gallery_requests'},()=>loadClients())
+  .subscribe();
+}
 async function loadClients(){
  const sel=$("clientSelect");sel.innerHTML="<option value=''>Loading clients…</option>";
  const [{data:profiles,error:profileError},{data:requests,error:requestError},{data:hidden,error:hiddenError}]=await Promise.all([
