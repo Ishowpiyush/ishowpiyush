@@ -7,8 +7,8 @@
 .hero-copy-box .eyebrow,.hero-copy-box h1,.hero-copy-box .lead{color:inherit}
 .hero-copy-box .lead{max-width:100%;margin-left:auto;margin-right:auto}
 .hero-copy-box .actions{justify-content:center}
-.pendulum{position:absolute;z-index:3;top:0;left:50%;width:0;height:0;transform-origin:top center;will-change:transform;color:#8B6748;pointer-events:none}
-.pendulum-string{position:absolute;left:-1px;top:0;width:2px;height:var(--pendulum-length,260px);background:currentColor;border-radius:2px;box-shadow:0 1px 2px #0002}
+.pendulum{position:absolute;z-index:3;top:0;left:50%;width:0;height:0;transform-origin:top center;will-change:transform;color:#252525;pointer-events:none}
+.pendulum-string{position:absolute;left:-1px;top:0;width:2px;height:var(--pendulum-length,260px);background:#252525;border-radius:2px;box-shadow:0 1px 2px #0002}
 .pendulum-mark{position:absolute;left:-19px;top:var(--pendulum-length,260px);width:38px;height:38px;padding:3px 2px;border:1px solid #B7A58B;border-radius:9px;background:#252525;color:#F7F6F2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1;box-shadow:0 6px 13px #25252525}
 .pendulum-mark b{font-size:14px;letter-spacing:-.06em}.pendulum-mark strong{font-size:4.5px;letter-spacing:0;white-space:nowrap}.pendulum-mark small{font-size:3.8px;letter-spacing:0;color:#B7A58B;white-space:nowrap}
 .pendulum-wipe{position:relative;isolation:isolate;display:block;font-weight:850;text-align:center;min-height:2em}.wipe-layer{position:absolute;inset:0;display:block;width:100%;font:inherit;line-height:inherit;letter-spacing:inherit;will-change:clip-path}.wipe-current{position:relative;color:#8B6748}.wipe-next{color:#252525;clip-path:inset(0 0 0 0)}
@@ -109,7 +109,7 @@ body{background:#F7F6F2;color:#252525}
  function frame(now){
   const phase=(now%period)/period*Math.PI*2,angle=amplitude*Math.sin(phase),deg=angle*180/Math.PI;
   pend.style.transform='rotate('+deg+'deg)';
-  pend.style.color='#252525';
+
   const boxRect=box.getBoundingClientRect(),hRect=heading.getBoundingClientRect();
   const buttonTop=button?button.getBoundingClientRect().top-boxRect.top:boxRect.height-55;
   const badgeSize=38,pendulumLength=Math.max(100,buttonTop-badgeSize-12);
