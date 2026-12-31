@@ -76,7 +76,46 @@ body{background:#F7F6F2;color:#252525}
 .float a:hover{background:#E8E2D8;color:#252525}
 .photo-card{box-shadow:0 24px 48px rgba(37,37,37,.20),0 5px 14px rgba(37,37,37,.12)}
 
-.logo{width:62px!important;min-width:62px!important;height:62px!important;padding:4px 2px!important;gap:3px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}.logo b{display:block!important;font-size:17px!important;line-height:1!important;letter-spacing:-.06em!important}.logo strong{display:block!important;width:100%!important;max-width:100%!important;font-size:7px!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;overflow:hidden!important}.logo small{display:block!important;width:100%!important;max-width:100%!important;font-size:5.7px!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;overflow:hidden!important;color:#B7A58B!important}</style></head><body>
+.logo{width:62px!important;min-width:62px!important;height:62px!important;padding:4px 2px!important;gap:3px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}.logo b{display:block!important;font-size:17px!important;line-height:1!important;letter-spacing:-.06em!important}.logo strong{display:block!important;width:100%!important;max-width:100%!important;font-size:7px!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;overflow:hidden!important}.logo small{display:block!important;width:100%!important;max-width:100%!important;font-size:5.7px!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;overflow:hidden!important;color:#B7A58B!important}
+/* Refined compact luxury spacing */
+@media(min-width:721px){
+ .hero{padding:54px 0 34px;gap:26px}
+ .hero-copy-box{padding:70px 28px 28px}
+ .hero-copy-box h1{font-size:clamp(38px,5.2vw,62px)}
+ .art.photo-stage{height:310px}
+ .section{padding:42px 0}
+ .tile{padding:17px}
+}
+@media(max-width:720px){
+ .nav{height:54px;padding:0 12px}
+ .top{top:6px;margin-top:6px;width:calc(100% - 12px)}
+ .hero{padding:30px 0 22px;gap:16px}
+ .hero-copy-box{padding:66px 18px 23px;border-radius:21px}
+ .hero-copy-box .pendulum-wipe{font-size:clamp(30px,8vw,42px)}
+ .hero-copy-box .lead{font-size:12px;line-height:1.6}
+ .hero-copy-box .actions{margin-top:15px}
+ .hero-copy-box .btn{padding:11px 14px}
+ .art.photo-stage{height:250px}
+ .photo-stage:after{bottom:12px}
+ .photo-card{width:140px;height:200px;margin:-100px 0 0 -70px}
+ .section{padding:30px 0}
+ .head{margin-bottom:15px}
+ .h2{font-size:clamp(25px,6vw,32px);margin:5px 0}
+ .tile,.rate-card{padding:16px}
+ .intro-panel{padding:19px 17px;gap:15px}
+ .intro-copy p{font-size:13px;line-height:1.65}
+ .intro-copy p:first-child{font-size:15px}
+ .float{bottom:8px;padding:5px}
+ .float a{padding:8px 10px}
+}
+@media(max-width:430px){
+ .hero h1{font-size:40px}
+ .grid{grid-template-columns:1fr}
+ .art.photo-stage{height:235px}
+ .photo-card{width:130px;height:186px;margin:-93px 0 0 -65px}
+ .rate-card{padding:14px}
+}
+</style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="IShowPiyush Creative Studio"><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
 <div class="photo-wheel">
