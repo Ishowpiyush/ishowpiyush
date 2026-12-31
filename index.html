@@ -177,8 +177,9 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
 .hero{grid-template-columns:minmax(0,1fr)!important;width:min(720px,calc(100% - 36px))!important;margin-left:auto!important;margin-right:auto!important}
 .hero-copy-box,.photo-stage{width:100%;min-width:0}
 
+.client-session-badge{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border:1px solid #B7A58B;border-radius:10px;background:#fff;color:#252525;font-size:10px;font-weight:800}.client-session-badge[hidden]{display:none}@media(max-width:430px){.client-session-badge{max-width:105px;padding:7px 8px;font-size:9px}.navright{gap:5px}}
 </style></head><body>
-<header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="IShowPiyush Creative Studio"><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
+<header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="IShowPiyush Creative Studio"><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><span id="clientSessionBadge" class="client-session-badge" hidden></span><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
 <div class="photo-wheel">
 <div class="photo-card center-art"><svg viewBox="0 0 190 270" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Illustrated girl holding her cheeks"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f7e9df"/><stop offset="1" stop-color="#d8c7c0"/></linearGradient></defs><rect width="190" height="270" fill="url(#bg)"/><path d="M22 270V211Q27 167 95 166Q163 167 168 211V270" fill="#8a6664"/><path d="M48 105Q42 24 96 24Q151 25 144 111L136 174H53Z" fill="#332a2b"/><ellipse cx="95" cy="111" rx="48" ry="62" fill="#e8b99f"/><path d="M48 101Q44 38 96 33Q145 34 144 100Q126 75 111 64Q87 83 48 82Z" fill="#332a2b"/><path d="M39 120Q28 108 26 127Q28 151 55 153L66 139M151 120Q162 108 164 127Q162 151 135 153L124 139" fill="none" stroke="#e8b99f" stroke-width="15" stroke-linecap="round"/><path d="M59 119Q69 112 78 119M112 119Q121 112 131 119" fill="none" stroke="#332a2b" stroke-width="4" stroke-linecap="round"/><path d="M84 146Q95 153 106 146" fill="none" stroke="#a75d5c" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="137" r="9" fill="#df9e8f" opacity=".65"/><circle cx="121" cy="137" r="9" fill="#df9e8f" opacity=".65"/><path d="M53 270Q53 213 95 207Q137 213 137 270" fill="#f1d9ce"/><path d="M48 111Q44 139 61 156M142 111Q146 139 129 156" fill="none" stroke="#332a2b" stroke-width="9" stroke-linecap="round"/></svg></div>
@@ -201,7 +202,7 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
  <section class="signin-panel" role="dialog" aria-modal="true" aria-labelledby="signinTitle">
   <button class="signin-close" id="signinClose" type="button" aria-label="Close">×</button>
   <div class="eyebrow">ISHOWPIYUSH / CLIENT ACCESS</div><h2 id="signinTitle">Sign in before ordering.</h2>
-  <p class="signin-note">Sign in once, then your order will continue to WhatsApp.</p>
+  <p class="signin-note" id="signinNote">Sign in to register your username for the client gallery. After sign in, you will return to the home page.</p>
   <form id="signinForm" class="signin-form"><input class="field" id="signinUsername" autocomplete="username" placeholder="Username" required>
    <div class="password-wrap"><input class="field" id="signinPassword" type="password" autocomplete="current-password" placeholder="Password" required><label><input id="showSigninPassword" type="checkbox"> Show password</label></div>
    <button class="btn" type="submit">Sign in ↗</button></form>
@@ -210,7 +211,7 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
    <button class="signin-option" id="continueGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.2 11.4-8.2Z"/></svg><span>Continue with Google</span></button>
    <button class="signin-option" id="continueMobile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5h4M11 19h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Continue with mobile</span></button>
   </div>
-  <p class="signin-foot">Google/mobile buttons use a local sign-in label only. No OTP or identity verification is performed.</p>
+  <p class="signin-foot">Important: this is currently a username registration only. The password is not verified or saved, and Google/mobile options do not verify identity.</p>
  </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -308,14 +309,24 @@ async function registerGalleryUsername(raw){
 }
 let pendingServiceButton=null;
 function signedIn(){return localStorage.getItem('ip_client_signed_in')==='yes';}
+function updateClientSessionBadge(){const badge=document.getElementById('clientSessionBadge');if(!badge)return;const username=localStorage.getItem('ip_client_label');if(signedIn()&&username){badge.textContent='Client: @'+username;badge.hidden=false;}else{badge.textContent='';badge.hidden=true;}}
+updateClientSessionBadge();
 function showSignIn(button){pendingServiceButton=button;const o=document.getElementById('signinOverlay');o.classList.add('open');o.setAttribute('aria-hidden','false');}
-function finishSignIn(label){localStorage.setItem('ip_client_signed_in','yes');localStorage.setItem('ip_client_label',label);const o=document.getElementById('signinOverlay');o.classList.remove('open');o.setAttribute('aria-hidden','true');const b=pendingServiceButton;pendingServiceButton=null;if(b)sendServiceOrder(b);}
+async function finishSignIn(label){
+ const note=document.getElementById('signinNote');
+ try{
+  const username=await registerGalleryUsername(label);
+  localStorage.setItem('ip_client_signed_in','yes');localStorage.setItem('ip_client_label',username);
+  const o=document.getElementById('signinOverlay');o.classList.remove('open');o.setAttribute('aria-hidden','true');
+  pendingServiceButton=null;updateClientSessionBadge();window.scrollTo({top:0,behavior:'smooth'});
+ }catch(error){note.textContent='Could not register username: '+(error.message||'Please try again.');}
+}
 document.getElementById('signinClose').addEventListener('click',()=>{document.getElementById('signinOverlay').classList.remove('open');pendingServiceButton=null;});
 document.getElementById('signinOverlay').addEventListener('click',e=>{if(e.target.id==='signinOverlay'){e.currentTarget.classList.remove('open');pendingServiceButton=null;}});
 document.getElementById('showSigninPassword').addEventListener('change',e=>{document.getElementById('signinPassword').type=e.target.checked?'text':'password';});
-document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();finishSignIn(document.getElementById('signinUsername').value.trim());});
-document.getElementById('continueGoogle').addEventListener('click',()=>{const email=prompt('Enter your Google email address');if(email===null)return;const value=email.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){alert('Please enter a valid email address.');return;}finishSignIn(value);});
-document.getElementById('continueMobile').addEventListener('click',()=>{const mobile=prompt('Enter your mobile number');if(mobile===null)return;const value=mobile.trim();if(!/^[+0-9 ()-]{7,18}$/.test(value)){alert('Please enter a valid mobile number.');return;}finishSignIn(value);});
+document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();const username=document.getElementById('signinUsername').value.trim();if(!username){document.getElementById('signinNote').textContent='Please enter a username.';return;}finishSignIn(username);});
+document.getElementById('continueGoogle').addEventListener('click',()=>{const email=prompt('Enter your Google email address');if(email===null)return;const value=email.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){alert('Please enter a valid email address.');return;}const username=prompt('Choose your client gallery username');if(username===null)return;finishSignIn(username);});
+document.getElementById('continueMobile').addEventListener('click',()=>{const mobile=prompt('Enter your mobile number');if(mobile===null)return;const value=mobile.trim();if(!/^[+0-9 ()-]{7,18}$/.test(value)){alert('Please enter a valid mobile number.');return;}const username=prompt('Choose your client gallery username');if(username===null)return;finishSignIn(username);});
 async function sendServiceOrder(button){
  if(!signedIn()){showSignIn(button);return;}
  const card=button.closest('.tile');const input=card.querySelector('.service-files');const files=[...(input?.files||[])];
