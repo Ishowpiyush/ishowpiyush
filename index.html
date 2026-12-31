@@ -379,7 +379,7 @@ document.getElementById('showSigninPassword').addEventListener('change',e=>{docu
 document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();finishEmailSignIn();});
 document.getElementById('googleSignin').addEventListener('click',async()=>{
  const note=document.getElementById('signinNote');note.textContent='Google sign-in khul raha hai…';
- const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/' }});
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/',queryParams:{prompt:'select_account'}}});
  if(error)note.textContent='Google login setup/error: '+error.message;
 });
 function normalizePhone(raw){
@@ -414,13 +414,13 @@ const otpDigits=[...document.querySelectorAll('.otp-digit')];
 otpDigits.forEach((input,index)=>{
  input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(-1);if(input.value&&otpDigits[index+1])otpDigits[index+1].focus();});
  input.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!input.value&&otpDigits[index-1])otpDigits[index-1].focus();});
- input.addEventListener('paste',e=>{const pasted=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(pasted){e.preventDefault();otpDigits.forEach((box,i)=>box.value=pasted[i]||'');otpDigits[Math.min(pasted.length,3)].focus();}});
+ input.addEventListener('paste',e=>{const pasted=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(pasted){e.preventDefault();otpDigits.forEach((box,i)=>box.value=pasted[i]||'');otpDigits[Math.min(pasted.length,5)].focus();}});
 });
 document.getElementById('verifyPhoneOtp').addEventListener('click',async()=>{
  const note=document.getElementById('signinNote'),button=document.getElementById('verifyPhoneOtp');
  try{
   const phone=normalizePhone(document.getElementById('signinPhone').value),token=otpDigits.map(input=>input.value).join('');
-  if(!/^\d{4}$/.test(token))throw new Error('6-digit OTP enter karein.');
+  if(!/^\d{6}$/.test(token))throw new Error('6-digit OTP enter karein.');
   button.disabled=true;note.textContent='OTP verify ho raha hai…';
   const {data,error}=await db.auth.verifyOtp({phone,token,type:'sms'});
   if(error)throw error;
