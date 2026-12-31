@@ -201,12 +201,21 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
 <div class="signin-overlay" id="signinOverlay" aria-hidden="true">
  <section class="signin-panel" role="dialog" aria-modal="true" aria-labelledby="signinTitle">
   <button class="signin-close" id="signinClose" type="button" aria-label="Close">×</button>
-  <div class="eyebrow">ISHOWPIYUSH / CLIENT ACCESS</div><h2 id="signinTitle">Sign in before ordering.</h2>
-  <p class="signin-note" id="signinNote">Order karne se pehle apna client username aur password set karein. Pehli baar account banega; agli baar isi se sign in hoga.</p>
-  <form id="signinForm" class="signin-form"><input class="field" id="signinUsername" autocomplete="username" placeholder="Choose username" required maxlength="64">
-   <div class="password-wrap"><input class="field" id="signinPassword" type="password" autocomplete="new-password" placeholder="Create password (min. 8 characters)" minlength="8" required><label><input id="showSigninPassword" type="checkbox"> Show password</label></div>
-   <button class="btn" type="submit">Create account / Sign in ↗</button></form>
-  <p class="signin-foot">Your username and password will also open your private Client Gallery. Password is securely handled by Supabase Auth.</p>
+  <div class="eyebrow">ISHOWPIYUSH / CLIENT ACCESS</div><h2 id="signinTitle">Continue to your account.</h2>
+  <p class="signin-note" id="signinNote">Apni Gmail se account banayein ya pehle se bane account mein sign in karein.</p>
+  <form id="signinForm" class="signin-form">
+   <input class="field" id="signinEmail" type="email" autocomplete="email" placeholder="Your email address" required>
+   <div class="password-wrap"><input class="field" id="signinPassword" type="password" autocomplete="current-password" placeholder="Create password (min. 8 characters)" minlength="8" required><label><input id="showSigninPassword" type="checkbox"> Show password</label></div>
+   <button class="btn" type="submit">Continue with Email ↗</button>
+  </form>
+  <div class="signin-alt-form"><button class="btn" id="googleSignin" type="button">Continue with Google</button></div>
+  <div class="signin-alt-form">
+   <input class="field" id="signinPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number (10 digits)" maxlength="16">
+   <button class="btn" id="sendPhoneOtp" type="button">Send OTP</button>
+   <input class="field" id="signinOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit OTP" maxlength="6" hidden>
+   <button class="btn" id="verifyPhoneOtp" type="button" hidden>Verify OTP & Continue</button>
+  </div>
+  <p class="signin-foot">Google aur mobile OTP se login karne par password ki zaroorat nahi hai.</p>
  </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -308,10 +317,6 @@ function normalizeClientUsername(raw){
  if(!username||username.length>64||/[\/\\\u0000-\u001F\u007F]/.test(username))throw new Error('Username 1–64 characters ka ho sakta hai. Slash aur line-break allowed nahi hain.');
  return username;
 }
-function clientInternalEmail(username){
- const hex=Array.from(new TextEncoder().encode(username),b=>b.toString(16).padStart(2,'0')).join('');
- return 'u'+hex+'@clients.ishowpiyush.invalid';
-}
 async function ensureClientProfile(user,username){
  const {data:existing,error:readError}=await db.from('client_profiles').select('id,username').eq('id',user.id).maybeSingle();
  if(readError)throw readError;
@@ -331,35 +336,79 @@ function updateClientSessionBadge(){const badge=document.getElementById('clientS
 updateClientSessionBadge();
 window.addEventListener('storage',e=>{if(e.key==='ip_client_signed_in'||e.key==='ip_client_label')updateClientSessionBadge();});
 function showSignIn(button){pendingServiceButton=button;const o=document.getElementById('signinOverlay');o.classList.add('open');o.setAttribute('aria-hidden','false');}
-async function finishSignIn(label,password){
+async function handleAuthenticatedUser(user){
+ if(!user)throw new Error('Account session nahi mila. Dobara try karein.');
+ const identity=String(user.email||user.phone||'').trim().toLowerCase();
+ if(!identity)throw new Error('Google/email ya verified mobile identity nahi mili.');
+ const savedUsername=await ensureClientProfile(user,identity);
+ await registerGalleryUsername(savedUsername);
+ localStorage.setItem('ip_client_signed_in','yes');localStorage.setItem('ip_client_label',savedUsername);
+ updateClientSessionBadge();
+ const overlay=document.getElementById('signinOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
+ pendingServiceButton=null;
+}
+async function finishEmailSignIn(){
  const note=document.getElementById('signinNote'),submit=document.querySelector('#signinForm button[type="submit"]');
+ const email=document.getElementById('signinEmail').value.trim().toLowerCase(),password=document.getElementById('signinPassword').value;
+ if(!email||password.length<8){note.textContent='Valid email aur kam se kam 8 characters ka password daalein.';return;}
  submit.disabled=true;note.textContent='Account check ho raha hai…';
  try{
-  const username=normalizeClientUsername(label),pass=String(password||'');
-  if(pass.length<8)throw new Error('Password kam se kam 8 characters ka hona chahiye.');
-  const email=clientInternalEmail(username);
-  let result=await db.auth.signUp({email,password:pass,options:{data:{username}}});
+  let result=await db.auth.signUp({email,password,options:{data:{username:email}}});
   if(result.error||!result.data.session){
-   const login=await db.auth.signInWithPassword({email,password:pass});
-   if(login.error||!login.data.session){
-    if(!result.error&&result.data.user&&!result.data.session)throw new Error('Account ban gaya, lekin Supabase email confirmation maang raha hai. Is username-based account ke liye email confirmation off hona zaroori hai.');
-    throw new Error(login.error?.message||result.error?.message||'Username/password check karein.');
-   }
+   if(!result.error&&result.data.user){note.textContent='Email par confirmation link/code bheja gaya hai. Email verify karke phir isi email aur password se sign in karein.';return;}
+   const login=await db.auth.signInWithPassword({email,password});
+   if(login.error||!login.data.session)throw new Error(login.error?.message||result.error?.message||'Email/password check karein.');
    result={data:login.data,error:null};
   }
-  const savedUsername=await ensureClientProfile(result.data.user,username);
-  await registerGalleryUsername(savedUsername);
-  localStorage.setItem('ip_client_signed_in','yes');localStorage.setItem('ip_client_label',savedUsername);
-  const overlay=document.getElementById('signinOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
-  pendingServiceButton=null;updateClientSessionBadge();window.scrollTo({top:0,behavior:'smooth'});
- }catch(error){note.textContent=error.message||'Account create/sign in nahi hua. Please try again.';}
+  await handleAuthenticatedUser(result.data.user);
+ }catch(error){note.textContent=error.message||'Sign in nahi hua. Dobara try karein.';}
  finally{submit.disabled=false;}
 }
 document.getElementById('signinClose').addEventListener('click',()=>{document.getElementById('signinOverlay').classList.remove('open');pendingServiceButton=null;});
 document.getElementById('signinOverlay').addEventListener('click',e=>{if(e.target.id==='signinOverlay'){e.currentTarget.classList.remove('open');pendingServiceButton=null;}});
 document.getElementById('showSigninPassword').addEventListener('change',e=>{document.getElementById('signinPassword').type=e.target.checked?'text':'password';});
-document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();finishSignIn(document.getElementById('signinUsername').value,document.getElementById('signinPassword').value);});
- async function sendServiceOrder(button){
+document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();finishEmailSignIn();});
+document.getElementById('googleSignin').addEventListener('click',async()=>{
+ const note=document.getElementById('signinNote');note.textContent='Google sign-in khul raha hai…';
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/' }});
+ if(error)note.textContent='Google login setup/error: '+error.message;
+});
+function normalizePhone(raw){
+ let digits=String(raw||'').replace(/[^0-9]/g,'');
+ if(digits.length===10)digits='91'+digits;
+ if(digits.length===12&&digits.startsWith('91'))return '+'+digits;
+ throw new Error('India ka 10-digit mobile number ya +91 number daalein.');
+}
+document.getElementById('sendPhoneOtp').addEventListener('click',async()=>{
+ const note=document.getElementById('signinNote'),button=document.getElementById('sendPhoneOtp');
+ try{
+  const phone=normalizePhone(document.getElementById('signinPhone').value);
+  button.disabled=true;note.textContent='OTP bheja ja raha hai…';
+  const {error}=await db.auth.signInWithOtp({phone});
+  if(error)throw error;
+  document.getElementById('signinPhone').value=phone;
+  document.getElementById('signinOtp').hidden=false;document.getElementById('verifyPhoneOtp').hidden=false;
+  note.textContent='OTP SMS se bhej diya gaya hai. Code enter karke verify karein.';
+ }catch(error){note.textContent='OTP nahi bheja gaya: '+(error.message||'Try again.');}
+ finally{button.disabled=false;}
+});
+document.getElementById('verifyPhoneOtp').addEventListener('click',async()=>{
+ const note=document.getElementById('signinNote'),button=document.getElementById('verifyPhoneOtp');
+ try{
+  const phone=normalizePhone(document.getElementById('signinPhone').value),token=document.getElementById('signinOtp').value.trim();
+  if(!/^\\d{6}$/.test(token))throw new Error('6-digit OTP enter karein.');
+  button.disabled=true;note.textContent='OTP verify ho raha hai…';
+  const {data,error}=await db.auth.verifyOtp({phone,token,type:'sms'});
+  if(error)throw error;
+  await handleAuthenticatedUser(data.user);
+ }catch(error){note.textContent='OTP verify nahi hua: '+(error.message||'Dobara try karein.');}
+ finally{button.disabled=false;}
+});
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user)queueMicrotask(()=>handleAuthenticatedUser(session.user).catch(e=>{const n=document.getElementById('signinNote');if(n)n.textContent=e.message;}));
+});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){try{await handleAuthenticatedUser(session.user);}catch(e){console.warn('Client profile setup:',e.message);}}})();
+async function sendServiceOrder(button){
  if(!signedIn()){showSignIn(button);return;}
  const {data:{session}}=await db.auth.getSession();
  if(!session){localStorage.removeItem('ip_client_signed_in');localStorage.removeItem('ip_client_label');updateClientSessionBadge();showSignIn(button);return;}
