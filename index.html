@@ -355,7 +355,8 @@ async function finishEmailSignIn(){
  try{
   let result=await db.auth.signUp({email,password,options:{data:{username:email}}});
   if(result.error||!result.data.session){
-   if(!result.error&&result.data.user){note.textContent='Email par confirmation link/code bheja gaya hai. Email verify karke phir isi email aur password se sign in karein.';return;}
+   const duplicate=!result.error&&result.data.user&&Array.isArray(result.data.user.identities)&&result.data.user.identities.length===0;
+   if(!result.error&&result.data.user&&!duplicate){note.textContent='Email par confirmation link/code bheja gaya hai. Email verify karke phir isi email aur password se sign in karein.';return;}
    const login=await db.auth.signInWithPassword({email,password});
    if(login.error||!login.data.session)throw new Error(login.error?.message||result.error?.message||'Email/password check karein.');
    result={data:login.data,error:null};
@@ -403,9 +404,6 @@ document.getElementById('verifyPhoneOtp').addEventListener('click',async()=>{
   await handleAuthenticatedUser(data.user);
  }catch(error){note.textContent='OTP verify nahi hua: '+(error.message||'Dobara try karein.');}
  finally{button.disabled=false;}
-});
-db.auth.onAuthStateChange((event,session)=>{
- if(event==='SIGNED_IN'&&session?.user)queueMicrotask(()=>handleAuthenticatedUser(session.user).catch(e=>{const n=document.getElementById('signinNote');if(n)n.textContent=e.message;}));
 });
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){try{await handleAuthenticatedUser(session.user);}catch(e){console.warn('Client profile setup:',e.message);}}})();
 async function sendServiceOrder(button){
