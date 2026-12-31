@@ -36,6 +36,9 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div class="visit-card"><span>Google Search</span><strong id="googleToday">—</strong><small>Monthly: <b id="googleMonth">—</b></small></div>
 <div class="visit-card"><span>WhatsApp</span><strong id="whatsappToday">—</strong><small>Monthly: <b id="whatsappMonth">—</b></small></div>
 </div><div id="visitStatsStatus" class="status" role="status"></div>
+<h3>Recent Visitors</h3>
+<p class="muted">Latest 100 visits · Anonymous visitors are shown by visit number; personal IDs and phone numbers are not collected.</p>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px"><thead><tr style="border-bottom:1px solid var(--line)"><th style="padding:10px 6px">Visitor</th><th style="padding:10px 6px">Source</th><th style="padding:10px 6px">Date &amp; time</th></tr></thead><tbody id="recentVisitors"><tr><td colspan="3" class="muted" style="padding:12px 6px">Loading visitors…</td></tr></tbody></table></div>
 </div>
 <div class="panel"><h2>🔐 Passkey security</h2><p class="muted">Register this phone once. Next time, sign in with fingerprint, face unlock, or device PIN.</p><button id="registerPasskeyBtn" type="button" class="secondary">Set up Passkey on this device</button><div id="registerPasskeyStatus" class="status"></div></div><div class="panel"><div class="row"><div><h2>Uploads</h2><div class="muted" id="signedInAs"></div></div><button class="secondary" id="logoutBtn" type="button">Log out</button></div>
 <h3>Google Drive</h3>
@@ -84,7 +87,7 @@ async function loadVisitStats(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
  const today=p.year+"-"+p.month+"-"+p.day,monthStart=p.year+"-"+p.month+"-01";
- const {data,error}=await db.from("profile_visits").select("source,is_admin,created_at").gte("created_at",new Date(monthStart+"T00:00:00+05:30").toISOString());
+ const {data,error}=await db.from("profile_visits").select("id,source,is_admin,created_at").gte("created_at",new Date(monthStart+"T00:00:00+05:30").toISOString()).order("created_at",{ascending:false}).limit(100);
  if(error){status.textContent="Could not load visit stats: "+error.message;return}
  const rows=data||[],dayRows=rows.filter(x=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(x.created_at))===today);
  const publicRows=rows.filter(x=>!x.is_admin),publicToday=dayRows.filter(x=>!x.is_admin),adminRows=rows.filter(x=>x.is_admin),adminToday=dayRows.filter(x=>x.is_admin);
@@ -93,6 +96,9 @@ async function loadVisitStats(){
  set("adminToday",adminToday.length);set("adminMonth",adminRows.length);
  for(const source of ["instagram","google","whatsapp"]){set(source+"Today",publicToday.filter(x=>x.source===source).length);set(source+"Month",publicRows.filter(x=>x.source===source).length)}
  status.textContent="Updated just now · "+rows.length+" recorded profile visits this month.";
+ const recent=$("recentVisitors");
+ const latest=[...rows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,100);
+ recent.innerHTML=latest.length?latest.map(x=>"<tr style='border-bottom:1px solid var(--line)'><td style='padding:10px 6px'>"+(x.is_admin?"Admin":"Visitor #"+x.id)+"</td><td style='padding:10px 6px'>"+safeName(({instagram:"Instagram",google:"Google",whatsapp:"WhatsApp",signal:"Signal",other:"Other"})[x.source]||"Other")+"</td><td style='padding:10px 6px;white-space:nowrap'>"+safeName(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(x.created_at)))+"</td></tr>").join(""):"<tr><td colspan='3' class='muted' style='padding:12px 6px'>No visits recorded yet.</td></tr>";
 }
 $("refreshVisitStats").addEventListener("click",loadVisitStats);
 
