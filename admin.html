@@ -27,7 +27,13 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <h2>Sign in</h2><p class="muted">Use your admin account to continue.</p>
 <button id="passkeyBtn" type="button" style="width:100%;padding:15px;background:#B7A58B;color:#252525;border-color:#B7A58B;font-size:15px">🔐 Login with Passkey / Fingerprint</button><div id="passkeyStatus" class="status">Use your saved passkey with fingerprint, face unlock, or phone PIN.</div><div style="text-align:center;margin:12px;color:var(--muted)">— OR USE PASSWORD —</div><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form><div id="loginStatus" class="status" role="status"></div>
 </section>
-<section id="dashboard" class="hidden"><div class="panel" id="signupAnalytics">
+<section id="dashboard" class="hidden">
+<div class="panel" id="instagramBioAnalytics">
+ <div class="row"><div><h2>📷 Instagram Bio Visitors</h2><p class="muted">Usernames shared voluntarily from the Instagram bio link.</p></div><button class="secondary" id="refreshInstagramBioVisitors" type="button">Refresh</button></div>
+ <div id="instagramBioVisitorStatus" class="status" role="status">Loading…</div>
+ <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px"><thead><tr style="border-bottom:1px solid var(--line)"><th style="padding:9px 6px">Instagram username</th><th style="padding:9px 6px">Source</th><th style="padding:9px 6px">Time (IST)</th></tr></thead><tbody id="instagramBioVisitorRows"><tr><td colspan="3" class="muted" style="padding:10px 6px">Loading…</td></tr></tbody></table></div>
+</div>
+<div class="panel" id="signupAnalytics">
 <div class="row"><div><h2>👤 Account Sign-ups</h2><p class="muted">Registered accounts only. Profile visitors are not counted here.</p></div><button class="secondary" id="refreshSignupStats" type="button">Refresh sign-ups</button></div>
 <div class="visit-grid">
 <div class="visit-card"><span>Client sign-ups</span><strong id="clientSignupCount">—</strong><small>Registered client accounts</small></div>
@@ -103,6 +109,17 @@ async function loadSignupStats(){
  status.textContent="Account totals refreshed. Profile visits are counted separately below.";
 }
 $("refreshSignupStats").addEventListener("click",loadSignupStats);
+
+async function loadInstagramBioVisitors(){
+ const status=$("instagramBioVisitorStatus"),body=$("instagramBioVisitorRows");if(!status||!body)return;
+ status.textContent="Loading Instagram usernames…";
+ const {data,error}=await db.from("instagram_bio_visitors").select("username,source,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){status.textContent="Could not load usernames: "+error.message;return}
+ const rows=data||[];
+ body.innerHTML=rows.length?rows.map(x=>"<tr style='border-bottom:1px solid var(--line)'><td style='padding:10px 6px'>@"+safeName(x.username)+"</td><td style='padding:10px 6px'>Instagram</td><td style='padding:10px 6px;white-space:nowrap'>"+safeName(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(x.created_at)))+"</td></tr>").join(""):"<tr><td colspan='3' class='muted' style='padding:12px 6px'>No usernames shared yet.</td></tr>";
+ status.textContent=rows.length+" Instagram username(s) shared.";
+}
+$("refreshInstagramBioVisitors")?.addEventListener("click",loadInstagramBioVisitors);
 async function loadVisitStats(){
  const status=$("visitStatsStatus");status.textContent="Loading visit statistics…";
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
@@ -122,6 +139,7 @@ async function loadVisitStats(){
  recent.innerHTML=latest.length?latest.map(x=>"<tr style='border-bottom:1px solid var(--line)'><td style='padding:10px 6px'>"+(x.is_admin?"Admin":"Visitor #"+x.id)+"</td><td style='padding:10px 6px'>"+safeName(({instagram:"Instagram",google:"Google Search",whatsapp:"WhatsApp",snapchat:"Snapchat",facebook:"Facebook",youtube:"YouTube",tiktok:"TikTok",telegram:"Telegram",x:"X",linkedin:"LinkedIn",pinterest:"Pinterest",search:"Other Search Engine",direct:"Direct",signal:"Signal",other:"Other / Unknown"})[x.source]||safeName(x.source||"Other / Unknown"))+"</td><td style='padding:10px 6px;white-space:nowrap'>"+safeName(new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(new Date(x.created_at)))+"</td></tr>").join(""):"<tr><td colspan='3' class='muted' style='padding:12px 6px'>No visits recorded yet.</td></tr>";
 }
 $("refreshVisitStats").addEventListener("click",loadVisitStats);
+loadInstagramBioVisitors();
 
 let allClientNames=[];
 let clientRequestsChannel=null;
