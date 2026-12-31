@@ -45,8 +45,15 @@ function valid(u){return !!u&&u.length<=64&&!/[\/\\\u0000-\u001F\u007F]/.test(u)
 async function loadGallery(user){
  $("auth").classList.add("hidden");$("gallery").classList.remove("hidden");
  const area=$("files");area.textContent="Loading photos…";
- const {data:profile,error:profileError}=await db.from("client_profiles").select("username").eq("id",user.id).single();
- if(profileError||!profile?.username){area.textContent="Client profile not found. Admin se contact karein.";return}
+ let {data:profile,error:profileError}=await db.from("client_profiles").select("username").eq("id",user.id).maybeSingle();
+ if(profileError){area.textContent="Could not verify client profile: "+profileError.message;return}
+ if(!profile?.username){
+  const username=String(user.user_metadata?.username||"").trim().replace(/^@/,"").toLowerCase();
+  if(!username){area.textContent="Client profile missing. Website par account setup karein.";return}
+  const {error}=await db.from("client_profiles").insert({id:user.id,username});
+  if(error){area.textContent="Client profile create nahi hua: "+error.message;return}
+  profile={username};
+ }
  const folder=profile.username;
  const {data,error}=await db.storage.from(BUCKET).list(folder,{limit:200,sortBy:{column:"created_at",order:"desc"}});
  if(error){area.textContent="Could not load gallery: "+error.message;return}
