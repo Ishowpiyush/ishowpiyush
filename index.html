@@ -321,8 +321,15 @@ const adminAuthDb=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.sup
   else if(!raw)source='direct';
   else if(tagged)source=tagged.replace(/[^a-z0-9_-]/g,'').slice(0,30)||'other';
   const {data:{session}}=await adminAuthDb.auth.getSession();
-  const tracker=session?.user?.email?.toLowerCase()==='piyushbhargav399@gmail.com'?adminAuthDb:db;
-  await tracker.rpc('record_profile_visit',{p_source:source});
+  const isAdmin=session?.user?.email?.toLowerCase()==='piyushbhargav399@gmail.com';
+  const tracker=isAdmin?adminAuthDb:db;
+  const visitKey=isAdmin?'ip_profile_visit_admin_last_at':'ip_profile_visit_public_last_at';
+  const now=Date.now();
+  const last=Number(localStorage.getItem(visitKey)||0);
+  if(last && now-last<30*60*1000)return;
+  localStorage.setItem(visitKey,String(now));
+  const {error}=await tracker.rpc('record_profile_visit',{p_source:source});
+  if(error){localStorage.removeItem(visitKey);throw error;}
  }catch(error){console.warn('Profile visit tracking failed:',error);}
 })();
 document.getElementById('drawerLogout').addEventListener('click',async()=>{
