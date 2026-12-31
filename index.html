@@ -152,6 +152,26 @@ body{background:#F7F6F2;color:#252525}
  .signin-foot{margin-top:6px}
 }
 
+
+/* Center the site consistently at every viewport width */
+.wrap{width:min(1080px,calc(100% - 36px));margin-left:auto!important;margin-right:auto!important}
+main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
+.hero{width:min(1080px,calc(100% - 36px));margin-inline:auto;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.hero-copy-box,.photo-stage,.section,.rate-layout,.intro-panel{min-width:0}
+.photo-stage{width:100%;margin-inline:auto}
+@media(min-width:721px) and (max-width:900px){
+ .hero{grid-template-columns:minmax(0,1fr);max-width:720px}
+ .art.photo-stage{height:290px}
+}
+@media(max-width:720px){
+ .hero{width:calc(100% - 24px);margin-inline:auto}
+ .section.wrap{width:calc(100% - 24px)}
+}
+.signin-options{display:grid;gap:8px;margin-top:10px}
+.signin-option{width:100%;min-height:42px;display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 12px;border:1px solid #E8E2D8;border-radius:11px;background:#fff;color:#252525;font:700 11px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.signin-option svg{width:18px;height:18px;flex:0 0 18px}
+.signin-option:active{transform:scale(.99)}
+
 </style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="IShowPiyush Creative Studio"><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
@@ -180,10 +200,12 @@ body{background:#F7F6F2;color:#252525}
   <form id="signinForm" class="signin-form"><input class="field" id="signinUsername" autocomplete="username" placeholder="Username" required>
    <div class="password-wrap"><input class="field" id="signinPassword" type="password" autocomplete="current-password" placeholder="Password" required><label><input id="showSigninPassword" type="checkbox"> Show password</label></div>
    <button class="btn" type="submit">Sign in ↗</button></form>
-  <div class="signin-separator"><span>OR CONTINUE WITHOUT OTP</span></div>
-  <form id="signinEmailForm" class="signin-alt-form"><input class="field" id="signinEmail" type="email" placeholder="Gmail address" required><button class="btn alt" type="submit">Continue with Gmail</button></form>
-  <form id="signinPhoneForm" class="signin-alt-form"><input class="field" id="signinPhone" type="tel" inputmode="tel" placeholder="Mobile number" required><button class="btn alt" type="submit">Continue with mobile number</button></form>
-  <p class="signin-foot">No OTP is sent. Gmail/mobile entries are not verified and only create a local sign-in label on this browser.</p>
+  <div class="signin-separator"><span>OR CONTINUE WITH</span></div>
+  <div class="signin-options">
+   <button class="signin-option" id="continueGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.2 11.4-8.2Z"/></svg><span>Continue with Google</span></button>
+   <button class="signin-option" id="continueMobile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5h4M11 19h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Continue with mobile</span></button>
+  </div>
+  <p class="signin-foot">Google/mobile buttons use a local sign-in label only. No OTP or identity verification is performed.</p>
  </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -287,8 +309,8 @@ document.getElementById('signinClose').addEventListener('click',()=>{document.ge
 document.getElementById('signinOverlay').addEventListener('click',e=>{if(e.target.id==='signinOverlay'){e.currentTarget.classList.remove('open');pendingServiceButton=null;}});
 document.getElementById('showSigninPassword').addEventListener('change',e=>{document.getElementById('signinPassword').type=e.target.checked?'text':'password';});
 document.getElementById('signinForm').addEventListener('submit',e=>{e.preventDefault();finishSignIn(document.getElementById('signinUsername').value.trim());});
-document.getElementById('signinEmailForm').addEventListener('submit',e=>{e.preventDefault();finishSignIn(document.getElementById('signinEmail').value.trim());});
-document.getElementById('signinPhoneForm').addEventListener('submit',e=>{e.preventDefault();finishSignIn(document.getElementById('signinPhone').value.trim());});
+document.getElementById('continueGoogle').addEventListener('click',()=>{const email=prompt('Enter your Google email address');if(email===null)return;const value=email.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){alert('Please enter a valid email address.');return;}finishSignIn(value);});
+document.getElementById('continueMobile').addEventListener('click',()=>{const mobile=prompt('Enter your mobile number');if(mobile===null)return;const value=mobile.trim();if(!/^[+0-9 ()-]{7,18}$/.test(value)){alert('Please enter a valid mobile number.');return;}finishSignIn(value);});
 async function sendServiceOrder(button){
  if(!signedIn()){showSignIn(button);return;}
  const card=button.closest('.tile');const input=card.querySelector('.service-files');const files=[...(input?.files||[])];
