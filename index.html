@@ -361,15 +361,18 @@ async function finishEmailSignIn(){
  if(!email||password.length<8){note.textContent='Valid email aur kam se kam 8 characters ka password daalein.';return;}
  submit.disabled=true;note.textContent='Account check ho raha hai…';
  try{
-  let result=await db.auth.signUp({email,password,options:{data:{username:email}}});
-  if(result.error||!result.data.session){
-   const duplicate=!result.error&&result.data.user&&Array.isArray(result.data.user.identities)&&result.data.user.identities.length===0;
-   if(!result.error&&result.data.user&&!duplicate){note.textContent='Email par confirmation link/code bheja gaya hai. Email verify karke phir isi email aur password se sign in karein.';return;}
-   const login=await db.auth.signInWithPassword({email,password});
-   if(login.error||!login.data.session)throw new Error(login.error?.message||result.error?.message||'Email/password check karein.');
-   result={data:login.data,error:null};
+  let login=await db.auth.signInWithPassword({email,password});
+  if(login.error){
+   const created=await db.auth.signUp({email,password,options:{data:{username:email}}});
+   if(created.error)throw created.error;
+   if(!created.data.session){
+    note.textContent='Supabase mein email confirmation abhi ON hai. Isse OFF karna zaroori hai; tab email + password se seedha login hoga.';
+    return;
+   }
+   login={data:created.data,error:null};
   }
-  await handleAuthenticatedUser(result.data.user);
+  if(!login.data.session)throw new Error('Login session nahi bana. Email/password check karein.');
+  await handleAuthenticatedUser(login.data.user);
  }catch(error){note.textContent=error.message||'Sign in nahi hua. Dobara try karein.';}
  finally{submit.disabled=false;}
 }
