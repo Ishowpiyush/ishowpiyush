@@ -100,26 +100,33 @@ body{background:#F7F6F2;color:#252525}
 <script>
 
 
-// Smooth pendulum motion and diagonal two-tone text wipe, synchronized to the same angle.
+// Continuous pendulum wipe using existing headlines from this website.
 (()=>{
- const box=document.querySelector('.hero-copy-box'),pend=document.querySelector('.pendulum'),line=document.querySelector('.pendulum-string'),badge=document.querySelector('.pendulum-mark'),heading=document.querySelector('.pendulum-wipe'),muted=document.querySelector('.wipe-current'),dark=document.querySelector('.wipe-next'),button=document.querySelector('.hero-copy-box .actions .btn');
- if(!box||!pend||!line||!badge||!heading||!muted||!dark)return;
+ const box=document.querySelector('.hero-copy-box'),pend=document.querySelector('.pendulum'),heading=document.querySelector('.pendulum-wipe'),muted=document.querySelector('.wipe-current'),dark=document.querySelector('.wipe-next'),button=document.querySelector('.hero-copy-box .actions .btn');
+ if(!box||!pend||!heading||!muted||!dark)return;
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){pend.style.display='none';dark.style.display='none';return;}
- const amplitude=19*Math.PI/180,period=3000;let raf=0;
+ const phrases=['Less noise. More creation.','Your ideas. My creativity.','Creative edits, made with purpose.','Stay connected.'];
+ const amplitude=42*Math.PI/180,period=3600;
+ let index=0,lastDirection=0,raf=0;
+ const format=s=>s.replace('. ','.<br>');
+ muted.innerHTML=format(phrases[0]);dark.innerHTML=format(phrases[1]);
  function frame(now){
-  const phase=(now%period)/period*Math.PI*2,angle=amplitude*Math.sin(phase),deg=angle*180/Math.PI;
-  pend.style.transform='rotate('+deg+'deg)';
-
-  const boxRect=box.getBoundingClientRect(),hRect=heading.getBoundingClientRect();
-  const buttonTop=button?button.getBoundingClientRect().top-boxRect.top:boxRect.height-55;
-  const badgeSize=38,pendulumLength=Math.max(100,buttonTop-badgeSize-12);
-  box.style.setProperty('--pendulum-length',pendulumLength+'px');
-  const localTop=hRect.top-boxRect.top,localBottom=localTop+hRect.height,center=boxRect.width/2-(hRect.left-boxRect.left);
-  const x1=center+localTop*Math.tan(angle),x2=center+localBottom*Math.tan(angle),w=Math.max(1,hRect.width);
-  const p1=Math.max(0,Math.min(100,x1/w*100)),p2=Math.max(0,Math.min(100,x2/w*100));
-  const stringOnRight=angle>=0;
-  if(stringOnRight){dark.style.clipPath='polygon('+p1+'% 0%,100% 0%,100% 100%,'+p2+'% 100%)';}
-  else{dark.style.clipPath='polygon(0% 0%,'+p1+'% 0%,'+p2+'% 100%,0% 100%)';}
+  const phase=(now%period)/period*Math.PI*2,angle=amplitude*Math.sin(phase),direction=Math.cos(phase)>=0?1:-1;
+  pend.style.transform='rotate('+(angle*180/Math.PI)+'deg)';
+  const br=box.getBoundingClientRect(),hr=heading.getBoundingClientRect();
+  const buttonTop=button?button.getBoundingClientRect().top-br.top:br.height-55;
+  const len=Math.max(105,buttonTop-50);box.style.setProperty('--pendulum-length',len+'px');
+  const top=hr.top-br.top,bottom=top+hr.height,pivot=hr.left-br.left+hr.width/2;
+  const x1=pivot+top*Math.tan(angle),x2=pivot+bottom*Math.tan(angle);
+  const p1=Math.max(0,Math.min(100,x1/hr.width*100)),p2=Math.max(0,Math.min(100,x2/hr.width*100));
+  if(lastDirection&&direction!==lastDirection){
+   muted.innerHTML=dark.innerHTML;index=(index+1)%phrases.length;
+   dark.innerHTML=format(phrases[(index+1)%phrases.length]);
+  }
+  lastDirection=direction;
+  dark.style.clipPath=direction>0
+   ?'polygon(0% 0%,'+p1+'% 0%,'+p2+'% 100%,0% 100%)'
+   :'polygon('+p1+'% 0%,100% 0%,100% 100%,'+p2+'% 100%)';
   raf=requestAnimationFrame(frame);
  }
  raf=requestAnimationFrame(frame);window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
