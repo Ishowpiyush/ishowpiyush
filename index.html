@@ -298,6 +298,23 @@ document.querySelectorAll('.service-files').forEach(input=>{
  });
 });
 const db=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6');
+const instagramBioParams=new URLSearchParams(location.search);
+if(instagramBioParams.get('utm_source')?.toLowerCase()==='instagram'&&!instagramBioParams.get('ig_bio_done')){
+ const gate=document.getElementById('instagramBioGate');gate.style.display='flex';
+ const bioForm=document.getElementById('instagramBioForm');
+ const bioInput=document.getElementById('instagramBioUsername');
+ const bioStatus=document.getElementById('instagramBioStatus');
+ const continueUrl=()=>{const u=new URL(location.href);u.searchParams.set('utm_source','instagram');u.searchParams.set('ig_bio_done','1');location.replace(u.pathname+u.search+u.hash)};
+ document.getElementById('instagramBioSkip').addEventListener('click',continueUrl);
+ bioForm.addEventListener('submit',async e=>{
+  e.preventDefault();const raw=bioInput.value.trim().replace(/^@/,'');
+  if(!/^[A-Za-z0-9._]{1,30}$/.test(raw)){bioStatus.textContent='Valid Instagram username daalein.';return}
+  const button=document.getElementById('instagramBioSubmit');button.disabled=true;bioStatus.textContent='Saving…';
+  try{const {error}=await db.from('instagram_bio_visitors').insert({username:raw,source:'instagram'});if(error)throw error;continueUrl()}
+  catch(error){bioStatus.textContent='Save nahi hua: '+(error.message||'Please try again.');button.disabled=false}
+ });
+}
+
 const adminAuthDb=window.supabase.createClient('https://dlopinmpvdtgqfqqawgl.supabase.co','sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6',{auth:{storageKey:'ip-admin-auth'}});
 (async()=>{
  try{
@@ -455,4 +472,18 @@ document.getElementById('request').addEventListener('submit',async e=>{
   openOrderWhatsApp(details,orderId);
  }catch(err){alert('Could not upload selected files: '+(err.message||'Please try again.'));btn.disabled=false;btn.textContent='Continue ↗';}
 });
-</script></body></html>
+</script>
+<div id="instagramBioGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,20,20,.72);padding:18px;align-items:center;justify-content:center">
+ <form id="instagramBioForm" style="width:min(420px,100%);background:#F7F6F2;color:#252525;border:1px solid #B7A58B;border-radius:20px;padding:24px;box-shadow:0 20px 70px #0005">
+  <div style="font-size:10px;letter-spacing:.16em;color:#8c7a61;font-weight:800">ISHOWPIYUSH · INSTAGRAM</div>
+  <h2 style="margin:10px 0;font-size:23px">Continue to website</h2>
+  <p style="font-size:13px;line-height:1.6;color:#77736d">Apna Instagram username share karein. Aapki permission se yeh username website ke Admin Panel mein Instagram source ke saath dikhega.</p>
+  <label for="instagramBioUsername" style="display:block;font-size:12px;font-weight:750;margin:14px 0 6px">Instagram username</label>
+  <input id="instagramBioUsername" class="field" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@your_username" required pattern="@?[A-Za-z0-9._]{1,30}" style="width:100%">
+  <label style="display:flex;gap:9px;align-items:flex-start;margin:13px 0;font-size:11px;line-height:1.5;color:#77736d"><input id="instagramBioConsent" type="checkbox" required style="margin-top:2px"> I agree to share this username with the website admin.</label>
+  <button id="instagramBioSubmit" class="btn" type="submit" style="width:100%">Submit & Continue ↗</button>
+  <button id="instagramBioSkip" type="button" style="width:100%;margin-top:10px;border:0;background:transparent;padding:9px;color:#77736d">Continue without sharing</button>
+  <p id="instagramBioStatus" role="status" style="font-size:11px;color:#8c7a61;margin:10px 0 0"></p>
+ </form>
+</div>
+</body></html>
