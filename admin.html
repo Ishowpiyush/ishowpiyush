@@ -55,7 +55,7 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <div id="driveStatus" class="status" role="status"></div>
 <div id="driveFiles" class="muted"></div>
 <h3>Upload files</h3><input id="fileInput" type="file" multiple><button id="uploadBtn" type="button">Upload selected files</button><div id="uploadStatus" class="status" role="status"></div></div>
-<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a client username—even before they create their account—and upload their photos or reels.</p><label for="clientSearch">Search client username</label><input id="clientSearch" type="search" placeholder="Username search…" autocomplete="off"><label for="clientSelect">Recent 3 / Search results</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><div id="clientRecentNote" class="muted">Only 3 recent usernames are shown. Search to find others.</div><label for="clientPhotoInput">Photos / videos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*,video/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
+<div class="panel"><h2>Client Gallery Manager</h2><p class="muted">Choose a client username—even before they create their account—and upload their photos or reels.</p><label for="clientSearch">Search client username</label><input id="clientSearch" type="search" placeholder="Username search…" autocomplete="off"><label for="clientSelect">Recent 3 / Search results</label><select id="clientSelect" style="width:100%;padding:12px;border-radius:10px;background:#0b0e15;color:white;border:1px solid var(--line);margin:7px 0 14px"><option value="">Load clients…</option></select><div id="clientRecentNote" class="muted">Only 3 recent usernames are shown. Search to find others.</div><div style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff"><div class="row"><strong id="adminGalleryHeading">Client gallery preview</strong><button id="refreshClientGalleryBtn" class="secondary" type="button">Refresh gallery</button></div><div id="adminClientGallery" class="muted" style="margin-top:10px">Select a client to inspect their gallery.</div></div><label for="clientPhotoInput">Photos / videos for selected client</label><input id="clientPhotoInput" type="file" accept="image/*,video/*" multiple><button id="clientUploadBtn" type="button">Upload to client gallery</button><button id="clientRefreshBtn" class="secondary" type="button">Refresh clients</button><div id="clientStatus" class="status" role="status"></div></div>
 <div class="panel"><h2>Public Sample Uploads</h2><p class="muted">Har category ke liye alag upload button. Yahan upload ki hui files website ke Portfolio ke usi box mein dikhenगी.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
 <div style="padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff"><h3 style="margin:0 0 8px">📷 Photography</h3><input id="photographyFiles" type="file" accept="image/*" multiple><button class="sampleUploadBtn" data-category="photography" type="button">Upload Photography</button><div id="photographyStatus" class="status"></div></div>
@@ -151,6 +151,20 @@ function renderClientOptions(){
  shown.forEach(x=>{const o=document.createElement("option");o.value=x.username;o.textContent="@"+x.username;sel.appendChild(o)});
  $("clientRecentNote").textContent=query?shown.length+" search result(s).":"Showing 3 most recent usernames. Search for older clients.";
 }
+async function loadAdminClientGallery(username=$("clientSelect").value){
+ const area=$("adminClientGallery"),heading=$("adminGalleryHeading");
+ if(!username){heading.textContent="Client gallery preview";area.textContent="Select a client to inspect their gallery.";return}
+ heading.textContent="Gallery: @"+username;area.textContent="Loading gallery…";
+ const {data,error}=await db.storage.from("client-gallery").list(username,{limit:500,sortBy:{column:"created_at",order:"desc"}});
+ if(error){area.textContent="Gallery load failed: "+error.message;return}
+ const files=(data||[]).filter(f=>f.name&&!f.name.startsWith("."));
+ if(!files.length){area.textContent="No files in this client gallery yet.";return}
+ area.innerHTML="";const summary=document.createElement("p");summary.className="muted";summary.textContent=files.length+" file(s) · latest first";area.appendChild(summary);
+ const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px";
+ for(const f of files){const path=username+"/"+f.name;const result=await db.storage.from("client-gallery").createSignedUrl(path,3600);const card=document.createElement("div");card.style.cssText="border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0;background:#fff";if(result.data?.signedUrl){const media=f.metadata?.mimetype||"";const el=document.createElement(media.startsWith("video/")?"video":"img");el.src=result.data.signedUrl;el.style.cssText="width:100%;height:125px;object-fit:cover;border-radius:8px;background:#eee";if(el.tagName==="VIDEO"){el.controls=true;el.preload="metadata"}card.appendChild(el);const link=document.createElement("a");link.href=result.data.signedUrl;link.target="_blank";link.rel="noopener";link.textContent="Open file";link.style.display="block";card.appendChild(link)}else{const err=document.createElement("small");err.textContent="Preview unavailable";card.appendChild(err)}const name=document.createElement("small");name.textContent=f.name;name.style.cssText="display:block;overflow-wrap:anywhere;margin-top:5px;color:var(--muted)";card.appendChild(name);grid.appendChild(card)}
+ area.appendChild(grid);
+}
+$("refreshClientGalleryBtn").addEventListener("click",()=>loadAdminClientGallery());
 function uploadClientFile(path,file,onProgress){
  return new Promise(async(resolve,reject)=>{
   const {data:{session}}=await db.auth.getSession();if(!session?.access_token){reject(new Error("Session expired. Login again."));return}
@@ -174,7 +188,7 @@ async function uploadClientPhotos(){
  await Promise.all(Array.from({length:Math.min(3,files.length)},worker));
  $("clientUploadBtn").disabled=false;
  if(failed){message("clientStatus","Upload stopped at "+Math.round(sent.reduce((a,b)=>a+b,0)/Math.max(total,1)*100)+"%: "+failed.message);return}
- $("clientPhotoInput").value="";message("clientStatus","100% — "+completed+" file(s) uploaded to @"+username+"'s private gallery.");
+ $("clientPhotoInput").value="";await loadAdminClientGallery(username);try{await db.channel("client-gallery-"+username).send({type:"broadcast",event:"gallery_updated",payload:{username}})}catch(e){console.warn("Live gallery notification failed",e)}message("clientStatus","100% — "+completed+" file(s) uploaded to @"+username+"'s private gallery.");
 }
 async function hideClientUsername(username){
  if(!confirm("Hide @"+username+" from the client list? Existing gallery files and account will not be deleted."))return;
@@ -269,6 +283,8 @@ $("refreshSamplesBtn").addEventListener("click",loadSampleFiles);
 $("clientRefreshBtn").addEventListener("click",loadClients);
 $("clientSearch").addEventListener("input",renderClientOptions);
 $("clientSelect").addEventListener("change",()=>{const old=document.getElementById("clientHideBtn");if(old)old.remove();if($("clientSelect").value){const b=document.createElement("button");b.id="clientHideBtn";b.type="button";b.className="danger";b.textContent="× Hide username";b.addEventListener("click",()=>hideClientUsername($("clientSelect").value));$("clientRefreshBtn").insertAdjacentElement("beforebegin",b)}});
+$("clientSelect").addEventListener("change",()=>loadAdminClientGallery());
+$("clientRefreshBtn").addEventListener("click",async()=>{await loadClients();await loadAdminClientGallery()});
 $("clientUploadBtn").addEventListener("click",uploadClientPhotos);
 async function loadFiles(){
   $("fileList").textContent="Loading files…";
