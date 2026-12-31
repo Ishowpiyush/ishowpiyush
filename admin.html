@@ -52,7 +52,8 @@ const SUPABASE_URL = "https://dlopinmpvdtgqfqqawgl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_rchgInHwrZPsDlwpZLEndw_Q0T3n5k6";
 const ADMIN_EMAIL = "piyushbhargav399@gmail.com";
 const BUCKET = "Upload";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{experimental:{passkey:true}}});
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{storageKey:"ip-admin-auth",experimental:{passkey:true}}});
+const clientSessionDb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 function message(id,text){$(id).textContent=text}
 function safeName(name){return String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -61,6 +62,8 @@ async function showDashboard(user){
     await db.auth.signOut(); $("dashboard").classList.add("hidden"); $("login").classList.remove("hidden");
     message("loginStatus","This account is not authorized."); return;
   }
+  await clientSessionDb.auth.signOut();
+  localStorage.removeItem("ip_client_signed_in");localStorage.removeItem("ip_client_label");
   $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden");
   message("signedInAs","Signed in as "+user.email); watchClientRequests(); await loadFiles(); await loadClients(); await loadSampleFiles();
 }
