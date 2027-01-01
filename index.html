@@ -204,6 +204,30 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
 .eyebrow,.pill,.brand small{color:#65543e!important}
 .footer{color:#5f574b!important}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* User-selectable light and dark appearance */
+.theme-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 10px}
+.theme-switch button{padding:11px 8px;border:1px solid var(--line);border-radius:11px;background:#f7f6f2;color:#252525;font:700 11px inherit;cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:#252525;color:#f7f6f2;border-color:#b7a58b}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#151719!important;color:#f1eee8!important}
+html[data-theme="dark"] .top,html[data-theme="dark"] .float{background:rgba(29,32,35,.94)!important;border-color:#41464b!important;color:#f1eee8;box-shadow:0 12px 34px #0005}
+html[data-theme="dark"] .links,html[data-theme="dark"] .float a{color:#c5c8ca}
+html[data-theme="dark"] .menu,html[data-theme="dark"] .panel,html[data-theme="dark"] .close{background:#202428!important;color:#f1eee8!important;border-color:#454b50!important}
+html[data-theme="dark"] .panel a{color:#f1eee8;border-color:#41464b}
+html[data-theme="dark"] .tile,html[data-theme="dark"] .form,html[data-theme="dark"] .upload,html[data-theme="dark"] .intro-panel,html[data-theme="dark"] .rate-card,html[data-theme="dark"] .slide,html[data-theme="dark"] .social a{background:linear-gradient(145deg,#252a2e,#1b1f22)!important;color:#f1eee8!important;border-color:#41464b!important;box-shadow:0 14px 30px #0004!important}
+html[data-theme="dark"] .art{background:linear-gradient(145deg,#252a2e,#1b1f22)!important;border-color:#41464b}
+html[data-theme="dark"] .orb{background:radial-gradient(circle at 35% 30%,#596168,#30373c 65%,#202428)}
+html[data-theme="dark"] .ico,html[data-theme="dark"] .field,html[data-theme="dark"] .service-upload,html[data-theme="dark"] .design-type{background:#202428!important;color:#f1eee8!important;border-color:#454b50!important}
+html[data-theme="dark"] .btn.alt,html[data-theme="dark"] .back{background:#252a2e!important;color:#f1eee8!important;border-color:#555d63!important}
+html[data-theme="dark"] .lead,html[data-theme="dark"] .tile p,html[data-theme="dark"] .note,html[data-theme="dark"] .intro-copy p,html[data-theme="dark"] .intro-benefits span{color:#b9bec2!important}
+html[data-theme="dark"] .intro-benefits span{background:#202428;border-color:#454b50}
+html[data-theme="dark"] .footer{color:#b9bec2!important;border-color:#41464b}
+html[data-theme="dark"] .float a:hover{background:#3b4248;color:#fff}
+html[data-theme="dark"] .theme-switch button{background:#202428;color:#f1eee8;border-color:#555d63}
+html[data-theme="dark"] .theme-switch button[aria-pressed="true"]{background:#b7a58b;color:#17191c;border-color:#b7a58b}
+html[data-theme="dark"] .signin-panel{background:#202428!important;color:#f1eee8!important}
+
 </style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="ip."><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><span id="clientSessionBadge" class="client-session-badge" hidden></span><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
@@ -223,7 +247,7 @@ main{width:100%;max-width:100%;margin-inline:auto;overflow-x:clip}
 </div></section>
 <section class="section wrap" id="contact"><div class="head"><div><div class="eyebrow">Tell me what you need</div><h2 class="h2">Let’s talk.</h2></div><span class="pill">06 / CONTACT</span></div><div class="two"><form class="form" id="request"><input class="field" id="nm" placeholder="Your name" required><label class="sr-only" for="kind">Choose a service</label><select class="field" id="kind"><option>Video editing</option><option>Photo editing</option><option>Extra file upload / update</option><option>Photography / photoshoot</option><option>Photo delivery</option><option>Other request</option></select><textarea class="field" id="msg" placeholder="Write what you need..." required></textarea><div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 13px;border:1px dashed #c5cbd0;border-radius:12px;background:#fafbfb"><span style="font-size:18px">↥</span><label for="requestFiles" style="font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer">Upload files</label><span id="requestFileNames" class="note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Photos / videos (optional)</span><input id="requestFiles" type="file" accept="image/*,video/*,.pdf" multiple style="display:none"></div><button class="btn" id="continueBtn" type="submit">Continue ↗</button><p class="note">Your selected files will upload first. WhatsApp will then open with your details and file links.</p></form></div></section><section class="section wrap" id="payment"><div class="head"><div><div class="eyebrow">Simple checkout</div><h2 class="h2">Payment details.</h2></div><span class="pill">05 / PAY</span></div><div class="tile" style="max-width:360px;margin:auto;text-align:center;padding:18px"><div class="eyebrow">UPI PAYMENT</div><h3 style="font-size:16px;margin:7px 0">SCAN & PAY</h3><p style="font-size:12px;margin:0">Scan using any UPI app</p><div style="width:116px;margin:10px auto 8px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px"><img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=upi%3A%2F%2Fpay%3Fpa%3D8239658471-1%40fam%26pn%3DPIYUSH%26cu%3DINR" alt="PIYUSH UPI payment QR code" width="240" height="240" style="display:block;width:100%;height:auto" /></div><div style="font-size:10px;font-weight:750;margin:5px 0 8px">PIYUSH</div><div style="max-width:245px;margin:0 auto;padding:6px 8px;border:1px solid var(--line);background:#f0f2f3;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-size:10px;font-weight:700;overflow-wrap:anywhere">8239658471-1@fam</span><button class="btn alt" style="font-size:11px;padding:6px 9px" type="button" onclick="navigator.clipboard.writeText('8239658471-1@fam').then(()=>this.textContent='Copied ✓')">Copy</button></div><a class="btn" href="upi://pay?pa=8239658471-1%40fam&amp;pn=PIYUSH&amp;cu=INR" style="display:block;margin:10px auto 7px;max-width:245px">Pay Now ↗</a><button class="btn alt" type="button" onclick="(async()=>{const u=this;u.disabled=true;u.textContent='Downloading…';try{const r=await fetch('https://api.qrserver.com/v1/create-qr-code/?size=900x900&margin=24&data=upi%3A%2F%2Fpay%3Fpa%3D8239658471-1%40fam%26pn%3DPIYUSH%26cu%3DINR');if(!r.ok)throw new Error();const blob=await r.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='PIYUSH-UPI-QR.png';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){alert('Download failed. Please try again.')}finally{u.disabled=false;u.textContent='Download QR ↓'}})()" style="display:block;width:100%;max-width:245px;margin:0 auto">Download QR ↓</button></div></section>
 <section class="section wrap" id="social"><div class="tile"><div class="eyebrow">Find me elsewhere</div><h3 style="font-size:22px;margin:12px 0">Stay connected.</h3><div class="social"><a href="https://www.instagram.com/ishowpiyush_/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.snapchat.com/add/piyush77_73" target="_blank" rel="noopener">Snapchat ↗</a><a href="#">Gmail ↗</a></div><p style="margin-top:20px">Instagram: @ishowpiyush_ · Snapchat link will be added next.</p></div></section></main>
-<footer class="footer wrap"><span>© 2026 ishowpiyush. All rights reserved.</span><span>Designed to stay simple.</span></footer><div class="float"><a href="#home">Home</a><a href="#work">Samples</a><a href="#contact">Contact</a><a href="#contact">Contact</a></div><div class="drawer" id="drawer"><div class="panel"><button class="close" id="close">Close ✕</button><h3>ishowpiyush</h3><a href="#home">Home</a><a href="#services">Services</a><a href="#contact">Send a request</a><a href="/portfolio.html">Samples</a><a href="#work">My work</a><a href="#rates">Editing rates</a><a href="#payment">Payment</a><a href="#contact">Contact / Request</a><a href="/admin.html">Admin Login ↗</a><button type="button" class="drawer-logout" id="drawerLogout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Logout</span></button></div></div>
+<footer class="footer wrap"><span>© 2026 ishowpiyush. All rights reserved.</span><span>Designed to stay simple.</span></footer><div class="float"><a href="#home">Home</a><a href="#work">Samples</a><a href="#contact">Contact</a><a href="#contact">Contact</a></div><div class="drawer" id="drawer"><div class="panel"><button class="close" id="close">Close ✕</button><h3>ishowpiyush</h3><div class="theme-switch" role="group" aria-label="Choose website appearance"><button type="button" id="lightMode" aria-pressed="true">☀️ Light mode</button><button type="button" id="darkMode" aria-pressed="false">🌙 Dark mode</button></div><a href="#home">Home</a><a href="#services">Services</a><a href="#contact">Send a request</a><a href="/portfolio.html">Samples</a><a href="#work">My work</a><a href="#rates">Editing rates</a><a href="#payment">Payment</a><a href="#contact">Contact / Request</a><a href="/admin.html">Admin Login ↗</a><button type="button" class="drawer-logout" id="drawerLogout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Logout</span></button></div></div>
 <div class="signin-overlay" id="signinOverlay" aria-hidden="true">
  <section class="signin-panel" role="dialog" aria-modal="true" aria-labelledby="signinTitle">
   <button class="signin-close" id="signinClose" type="button" aria-label="Close">×</button>
@@ -297,6 +321,23 @@ if(photoStage){
  photoStage.addEventListener('keydown',e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
  photoStage.tabIndex=0;paint();
 }
+
+
+const lightModeButton=document.getElementById('lightMode');
+const darkModeButton=document.getElementById('darkMode');
+function setWebsiteTheme(mode){
+ const dark=mode==='dark';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ localStorage.setItem('ip_website_theme',dark?'dark':'light');
+ lightModeButton.setAttribute('aria-pressed',String(!dark));
+ darkModeButton.setAttribute('aria-pressed',String(dark));
+ const themeMeta=document.querySelector('meta[name="theme-color"]');
+ if(themeMeta)themeMeta.content=dark?'#151719':'#F7F6F2';
+}
+const savedWebsiteTheme=localStorage.getItem('ip_website_theme');
+setWebsiteTheme(savedWebsiteTheme==='dark'?'dark':'light');
+lightModeButton.addEventListener('click',()=>setWebsiteTheme('light'));
+darkModeButton.addEventListener('click',()=>setWebsiteTheme('dark'));
 
 const d=document.getElementById('drawer');
 document.getElementById('open').onclick=()=>d.classList.add('show');
