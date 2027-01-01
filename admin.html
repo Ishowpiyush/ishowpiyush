@@ -8,7 +8,6 @@
 <link rel="canonical" href="https://ishowpiyush.vercel.app/admin.html">
 <title>Private Admin Panel • IShowPiyush</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{color-scheme:light;--bg:#F7F6F2;--panel:#fffefa;--line:#E8E2D8;--muted:#77736d;--text:#252525;--accent:#B7A58B}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#E8E2D8 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:28px 16px}
@@ -28,7 +27,7 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 <header class="top"><div><div class="eyebrow">IShowPiyush • Control room</div><h1>Admin Panel</h1><div class="muted">Manage your uploaded files.</div><a href="/" style="display:inline-block;margin-top:8px;font-size:12px">← Back to public website</a></div><span class="pill">PRIVATE ACCESS</span></header>
 <section id="login" class="panel">
 <h2>Sign in</h2><p class="muted">Use your admin account to continue.</p>
-<button id="passkeyBtn" type="button" style="width:100%;padding:15px;background:#B7A58B;color:#252525;border-color:#B7A58B;font-size:15px">🔐 Login with Passkey / Fingerprint</button><div id="passkeyStatus" class="status">Use your saved passkey with fingerprint, face unlock, or phone PIN.</div><div style="text-align:center;margin:12px;color:var(--muted)">— OR USE PASSWORD —</div><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form><div id="loginStatus" class="status" role="status"></div>
+<button id="passkeyBtn" type="button" style="width:100%;padding:15px;background:#B7A58B;color:#252525;border-color:#B7A58B;font-size:15px">🔐 Login with Passkey / Fingerprint</button><div id="passkeyStatus" class="status">Use your saved passkey with fingerprint, face unlock, or phone PIN.</div><div style="text-align:center;margin:12px;color:var(--muted)">— OR USE PASSWORD —</div><form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form><div id="loginStatus" class="status" role="status"></div>
 </section>
 <section id="dashboard" class="hidden">
 <div class="panel" id="instagramBioAnalytics">
@@ -363,6 +362,16 @@ const GOOGLE_CLIENT_ID = "212486338661-7a339s9hnnac4ucu96g71ik8ddcokq7s.apps.goo
 let driveToken = null;
 let driveTokenClient = null;
 function driveMessage(s){message("driveStatus",s)}
+let googleIdentityPromise=null;
+function loadGoogleIdentity(){
+ if(window.google?.accounts?.oauth2)return Promise.resolve();
+ if(googleIdentityPromise)return googleIdentityPromise;
+ googleIdentityPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src="https://accounts.google.com/gsi/client";script.async=true;script.defer=true;
+  script.onload=()=>resolve();script.onerror=()=>{googleIdentityPromise=null;reject(new Error("Google sign-in library could not load."))};document.head.appendChild(script);
+ });
+ return googleIdentityPromise;
+}
 function initDrive(){
   if(!window.google || !google.accounts || !google.accounts.oauth2){driveMessage("Google sign-in library is unavailable. Refresh and try again.");return}
   driveTokenClient=google.accounts.oauth2.initTokenClient({
@@ -428,9 +437,14 @@ async function uploadLargeDriveFile(file,onProgress){
  if(!permission.ok){const info=await permission.json().catch(()=>({}));throw new Error("File uploaded, but public viewing permission failed: "+(info.error?.message||permission.statusText))}
  onProgress(100);return result;
 }
-$("driveConnectBtn").addEventListener("click",()=>{
-  if(!driveTokenClient)initDrive();
-  if(driveTokenClient)driveTokenClient.requestAccessToken({prompt:driveToken?"":"consent"});
+$("driveConnectBtn").addEventListener("click",async()=>{
+  const button=$("driveConnectBtn");button.disabled=true;driveMessage("Loading Google sign-in…");
+  try{
+    await loadGoogleIdentity();
+    if(!driveTokenClient)initDrive();
+    if(driveTokenClient)driveTokenClient.requestAccessToken({prompt:driveToken?"":"consent"});
+  }catch(error){driveMessage(error.message||"Google sign-in library is unavailable.");}
+  finally{button.disabled=false;}
 });
 $("driveUploadBtn").addEventListener("click",async()=>{
   if(!driveToken){driveMessage("Connect Google Drive first.");return}
