@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin • IShowPiyush</title>
+<meta name="description" content="Private IShowPiyush administration panel for managing client galleries, portfolio uploads and studio settings.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://ishowpiyush.vercel.app/admin.html">
+<title>Private Admin Panel • IShowPiyush</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -22,7 +25,7 @@ select{background:#fff;color:var(--text);border:1px solid var(--line)}
 </head>
 <body>
 <main>
-<header class="top"><div><div class="eyebrow">IShowPiyush • Control room</div><h1>Admin Panel</h1><div class="muted">Manage your uploaded files.</div></div><span class="pill">PRIVATE ACCESS</span></header>
+<header class="top"><div><div class="eyebrow">IShowPiyush • Control room</div><h1>Admin Panel</h1><div class="muted">Manage your uploaded files.</div><a href="/" style="display:inline-block;margin-top:8px;font-size:12px">← Back to public website</a></div><span class="pill">PRIVATE ACCESS</span></header>
 <section id="login" class="panel">
 <h2>Sign in</h2><p class="muted">Use your admin account to continue.</p>
 <button id="passkeyBtn" type="button" style="width:100%;padding:15px;background:#B7A58B;color:#252525;border-color:#B7A58B;font-size:15px">🔐 Login with Passkey / Fingerprint</button><div id="passkeyStatus" class="status">Use your saved passkey with fingerprint, face unlock, or phone PIN.</div><div style="text-align:center;margin:12px;color:var(--muted)">— OR USE PASSWORD —</div><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form><div id="loginStatus" class="status" role="status"></div>
