@@ -374,6 +374,27 @@ html[data-theme="dark"] #payment .tile > div[style*="width:116px"]{
 #photoStage .photo-card.center-art svg{display:block!important;visibility:visible!important;opacity:1!important}
 html[data-theme="dark"] #photoStage .photo-card.center-art{background:none!important;background-color:#f2e5dc!important}
 
+
+/* Gallery fix: force each frame to show its own slice of the six-image strip */
+#photoStage .photo-wheel>.photo-card:nth-child(2){background-position:0% center!important}
+#photoStage .photo-wheel>.photo-card:nth-child(3){background-position:20% center!important}
+#photoStage .photo-wheel>.photo-card:nth-child(4){background-position:40% center!important}
+#photoStage .photo-wheel>.photo-card:nth-child(5){background-position:60% center!important}
+#photoStage .photo-wheel>.photo-card:nth-child(6){background-position:80% center!important}
+#photoStage .photo-wheel>.photo-card:nth-child(7){background-position:100% center!important}
+#photoStage .photo-wheel>.photo-card:not(.center-art){
+ background-image:url('/assets/creative-strip.webp?v=2')!important;
+ background-repeat:no-repeat!important;
+ background-size:600% 100%!important;
+}
+#photoStage .photo-wheel>.photo-card.center-art{
+ background-image:none!important;
+ background-color:#f2e5dc!important;
+}
+#photoStage .photo-wheel>.photo-card.center-art svg{
+ display:block!important;visibility:visible!important;opacity:1!important;
+}
+
 </style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="ip."><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><span id="clientSessionBadge" class="client-session-badge" hidden></span><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
