@@ -365,6 +365,15 @@ html[data-theme="dark"] #payment .tile > div[style*="width:116px"]{
   background:#fff!important;
 }
 
+
+/* Keep the swinging logo above the headline, never across the copy */
+.hero-copy-box{padding-top:132px!important}
+.hero-copy-box .pendulum{z-index:2}
+.hero-copy-box .pendulum-mark{box-shadow:0 4px 12px #0007!important}
+#photoStage .photo-card.center-art{background:none!important;background-color:#f2e5dc!important}
+#photoStage .photo-card.center-art svg{display:block!important;visibility:visible!important;opacity:1!important}
+html[data-theme="dark"] #photoStage .photo-card.center-art{background:none!important;background-color:#f2e5dc!important}
+
 </style></head><body>
 <header class="top"><nav class="nav"><a class="brand" href="#home" aria-label="ip."><span class="logo"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></a><div class="links"><a href="/portfolio.html">Samples</a><a href="#work">Samples</a><a href="#contact">Send a request</a><a href="#work">Work</a><a href="#contact">Contact</a></div><div class="navright"><span id="clientSessionBadge" class="client-session-badge" hidden></span><a class="adminlink" href="/clients.html">Client Gallery ↗</a><button class="menu" id="open" aria-label="Open menu">☰</button></div></nav></header>
 <main id="home"><section class="hero wrap"><div class="hero-copy-box"><div class="pendulum" aria-hidden="true"><span class="pendulum-string"></span><span class="pendulum-mark"><b>ip.</b><strong>ISHOWPIYUSH</strong><small>CREATIVE STUDIO</small></span></div><div class="hero-copy-content"><div class="eyebrow">ISHOWPIYUSH / DIGITAL SPACE</div><h1 class="pendulum-wipe" aria-label="Less noise. More creation."><span class="wipe-layer wipe-current" id="pendulumHeadline">LESS NOISE</span></h1><p class="lead">Creative edits, made with purpose.</p><div class="actions"><a class="btn" href="#contact">Start a project ↗</a></div></div></div><div class="art photo-stage" id="photoStage" aria-label="Swipe through six selected photos">
@@ -416,31 +425,22 @@ html[data-theme="dark"] #payment .tile > div[style*="width:116px"]{
 <script>
 
 
-// Pendulum-driven single-line word reveal, using the approved second demo behaviour.
+// Smooth pendulum motion with a clean, readable headline.
 (()=>{
  const box=document.querySelector('.hero-copy-box');
  const pend=box?.querySelector('.pendulum');
  const heading=box?.querySelector('.pendulum-wipe');
  const text=heading?.querySelector('#pendulumHeadline');
  if(!box||!pend||!heading||!text)return;
+ text.textContent='LESS NOISE. MORE CREATION.';
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){pend.style.display='none';return;}
- const oldText='LESS NOISE';
- const newText='MORE CREATION';
- const amplitude=32*Math.PI/180;
+ const amplitude=18*Math.PI/180;
  const period=5200;
- const boxRect=box.getBoundingClientRect();
- const headingRect=heading.getBoundingClientRect();
- box.style.setProperty('--pendulum-length',(headingRect.bottom-boxRect.top+6)+'px');
+ box.style.setProperty('--pendulum-length','76px');
  let raf=0;
  function frame(now){
-  const phase=(now%period)/period*Math.PI*2;
-  const angle=amplitude*Math.sin(phase);
+  const angle=amplitude*Math.sin((now%period)/period*Math.PI*2);
   pend.style.transform='rotate('+angle+'rad)';
-  const progress=(Math.sin(phase)+1)/2;
-  const count=Math.round(progress*Math.max(oldText.length,newText.length));
-  const left=oldText.slice(0,Math.max(0,oldText.length-count));
-  const right=newText.slice(Math.max(0,newText.length-count));
-  text.textContent=left+(left&&right?' ':'')+right;
   raf=requestAnimationFrame(frame);
  }
  raf=requestAnimationFrame(frame);
